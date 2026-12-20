@@ -1,0 +1,43 @@
+{% liquid
+  assign target = product
+  if variant
+    assign target = variant
+  endif
+  assign display_price = target.price
+  assign compare_price = target.compare_at_price
+  if product and target.price_varies
+    assign display_price = target.price_min
+    if display_price == 0 and product.selected_or_first_available_variant.price > 0
+      assign display_price = product.selected_or_first_available_variant.price
+      assign compare_price = product.selected_or_first_available_variant.compare_at_price
+    endif
+    if display_price == 0 and product.price_max > 0
+      for v in product.variants
+        if v.price > 0
+          assign display_price = v.price
+          assign compare_price = v.compare_at_price
+          break
+        endif
+      endfor
+    endif
+  elsif product and display_price == 0 and product.price_max > 0
+    for v in product.variants
+      if v.price > 0
+        assign display_price = v.price
+        assign compare_price = v.compare_at_price
+        break
+      endif
+    endfor
+  endif
+  assign formatted_price = display_price | money
+%}
+<div class="price{% if compare_price > display_price %} price--sale{% endif %}">
+  {% if target.price_varies and product %}
+    <span>{{ 'products.product.from_price' | t: price: formatted_price }}</span>
+  {% else %}
+    <span>{{ formatted_price }}</span>
+  {% endif %}
+  {% if compare_price > display_price %}
+    <s>{{ compare_price | money }}</s>
+  {% endif %}
+</div>

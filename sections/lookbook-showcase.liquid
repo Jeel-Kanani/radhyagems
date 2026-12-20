@@ -1,0 +1,101 @@
+{% assign collection_link = section.settings.collection.url | default: routes.all_products_collection_url %}
+<section class="section-block page-width lookbook-showcase">
+  <div class="lookbook-showcase__grid">
+    <div class="lookbook-showcase__editorial">
+      <div class="lookbook-showcase__media">
+        {% if section.settings.image != blank %}
+          {% assign img_alt = section.settings.image.alt | default: section.settings.heading %}
+          {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '480, 720, 1000, 1400', sizes: '(min-width: 990px) 48vw, 100vw', alt: img_alt }}
+        {% elsif section.settings.image_asset != blank %}
+          <img src="{{ section.settings.image_asset | strip | asset_url }}" alt="{{ section.settings.heading | escape }}" loading="lazy" width="1200" height="1500">
+        {% else %}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+      </div>
+      <div class="lookbook-showcase__caption">
+        {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+        {% if section.settings.text != blank %}<div class="rte">{{ section.settings.text }}</div>{% endif %}
+        {% if section.settings.button_label != blank %}
+          <a class="button button--outline" href="{{ section.settings.button_link | default: collection_link }}">{{ section.settings.button_label | escape }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="lookbook-showcase__items">
+      {% for block in section.blocks %}
+        {% assign item_product = block.settings.product %}
+        {% if item_product != blank %}
+          {% render 'product-card', card_product: item_product %}
+        {% else %}
+          {% assign item_asset = block.settings.image_asset | strip %}
+          {% assign item_link = block.settings.link | default: collection_link %}
+          <article class="product-card" {{ block.shopify_attributes }}>
+            <div class="product-card__media">
+              <a class="product-card__image-link" href="{{ item_link }}">
+                {% if block.settings.image != blank %}
+                  {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 900', sizes: '(min-width: 990px) 22vw, 50vw', class: 'product-card__image', alt: block.settings.title }}
+                {% elsif item_asset != blank %}
+                  <img class="product-card__image" src="{{ item_asset | asset_url }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="900" height="1125">
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'product-card__image placeholder-svg' }}
+                {% endif %}
+              </a>
+            </div>
+            <div class="product-card__details">
+              {% if block.settings.category != blank %}<span class="product-card__type">{{ block.settings.category | escape }}</span>{% endif %}
+              <a class="product-card__title" href="{{ item_link }}">{{ block.settings.title | escape }}</a>
+              {% if block.settings.price != blank %}
+                <div class="price"><span>{{ block.settings.price | times: 100 | money }}</span></div>
+              {% endif %}
+              <div class="product-card__actions">
+                <a class="text-button" href="{{ item_link }}">Explore piece</a>
+              </div>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lookbook showcase",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Editorial image" },
+    { "type": "text", "id": "image_asset", "label": "Fallback theme image filename", "default": "necklace-detail.jpg" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The layering edit" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Styled to move with you" },
+    { "type": "richtext", "id": "text", "label": "Description", "default": "<p>Pair sculptural hoops with fine chains and sculpted bands for effortless everyday warmth.</p>" },
+    { "type": "collection", "id": "collection", "label": "Fallback collection" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the edit" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "look_item",
+      "name": "Featured piece",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product (recommended)" },
+        { "type": "text", "id": "category", "label": "Fallback category", "default": "Rings" },
+        { "type": "text", "id": "title", "label": "Fallback title", "default": "Contour Band Ring" },
+        { "type": "number", "id": "price", "label": "Fallback price", "default": 128 },
+        { "type": "image_picker", "id": "image", "label": "Fallback image" },
+        { "type": "text", "id": "image_asset", "label": "Fallback theme image filename" },
+        { "type": "url", "id": "link", "label": "Fallback link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook showcase",
+      "blocks": [
+        { "type": "look_item" },
+        { "type": "look_item" }
+      ]
+    }
+  ]
+}
+{% endschema %}

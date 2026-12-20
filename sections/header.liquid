@@ -1,0 +1,167 @@
+{% liquid
+  assign menu = section.settings.menu
+  assign brand_name = settings.brand_name | default: shop.name
+  assign has_menu_links = false
+  if menu != blank and menu.links.size > 0
+    assign has_menu_links = true
+  endif
+%}
+<header class="site-header" data-site-header>
+  <div class="site-header__main page-width">
+    <div class="site-header__utilities site-header__utilities--left">
+      <details class="mobile-menu" data-mobile-menu>
+        <summary class="icon-button" aria-label="{{ 'accessibility.open_menu' | t }}">
+          {% render 'icon', name: 'menu' %}
+          <span class="visually-hidden">{{ 'accessibility.open_menu' | t }}</span>
+        </summary>
+        <div class="mobile-menu__panel">
+          <div class="mobile-menu__top">
+            <span class="mobile-menu__brand">{{ brand_name | escape }}</span>
+            <button type="button" class="icon-button" data-close-menu aria-label="{{ 'accessibility.close' | t }}">
+              {% render 'icon', name: 'close' %}
+            </button>
+          </div>
+          <nav aria-label="{{ 'sections.header.primary_navigation' | t }}">
+            <ul class="mobile-menu__list">
+              {% if has_menu_links %}
+                {% for link in menu.links %}
+                  <li>
+                    {% if link.links != blank %}
+                      <details class="mobile-menu__submenu">
+                        <summary>
+                          <span>{{ link.title | escape }}</span>
+                          {% render 'icon', name: 'chevron' %}
+                        </summary>
+                        <ul>
+                          <li><a href="{{ link.url }}">All {{ link.title | escape }}</a></li>
+                          {% for child_link in link.links %}
+                            <li>
+                              <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                              {% if child_link.links != blank %}
+                                <ul>
+                                  {% for grandchild_link in child_link.links %}
+                                    <li><a href="{{ grandchild_link.url }}">{{ grandchild_link.title | escape }}</a></li>
+                                  {% endfor %}
+                                </ul>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      </details>
+                    {% else %}
+                      <a href="{{ link.url }}">{{ link.title | escape }}</a>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              {% else %}
+                <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
+                <li><a href="{{ routes.collections_url }}">Collections</a></li>
+                <li><a href="{{ routes.root_url }}pages/jewellery-guide">Jewellery Guide</a></li>
+                <li><a href="{{ routes.root_url }}pages/about">Our Story</a></li>
+                <li><a href="{{ routes.root_url }}pages/faq">FAQs</a></li>
+                <li><a href="{{ routes.root_url }}pages/contact">Contact</a></li>
+              {% endif %}
+              {% if shop.customer_accounts_enabled %}
+                <li><a href="{{ routes.account_url }}">{{ 'customer.account.title' | t }}</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+      </details>
+
+      <a class="icon-button site-header__search-icon" href="{{ routes.search_url }}" data-open-search aria-label="{{ 'general.search' | t }}">
+        {% render 'icon', name: 'search' %}
+      </a>
+
+      {% if settings.show_country_selector and localization.available_countries.size > 1 %}
+        <div class="site-header__country">
+          {% form 'localization', class: 'localization-form' %}
+            <label class="visually-hidden" for="HeaderCountrySelect">Currency</label>
+            <select id="HeaderCountrySelect" name="country_code" class="localization-select" data-localization-select>
+              {% for country in localization.available_countries %}
+                <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                  {{ country.currency.iso_code }} ({{ country.currency.symbol }})
+                </option>
+              {% endfor %}
+            </select>
+          {% endform %}
+        </div>
+      {% endif %}
+    </div>
+
+    <a class="site-header__brand" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }}" style="--logo-width: {{ settings.logo_width }}px;">
+      {% if settings.logo != blank %}
+        {{ settings.logo | image_url: width: settings.logo_width | image_tag: widths: '120, 180, 240, 320, 480', class: 'site-header__logo', alt: brand_name }}
+      {% else %}
+        {% render 'brand-logo' %}
+      {% endif %}
+    </a>
+
+    <div class="site-header__utilities site-header__utilities--right">
+      {% if shop.customer_accounts_enabled %}
+        <a class="icon-button site-header__account" href="{{ routes.account_url }}" aria-label="{{ 'customer.account.title' | t }}">
+          {% render 'icon', name: 'account' %}
+        </a>
+      {% endif %}
+      {% if settings.enable_wishlist %}
+        <button class="icon-button site-header__wishlist" type="button" data-open-wishlist aria-label="{{ 'wishlist.title' | t }}">
+          {% render 'icon', name: 'heart' %}
+          <span class="cart-count" data-wishlist-count>0</span>
+        </button>
+      {% endif %}
+      <a class="icon-button site-header__cart" href="{{ routes.cart_url }}" data-open-cart aria-label="{{ 'cart.title' | t }} ({{ cart.item_count }})">
+        {% render 'icon', name: 'bag' %}
+        <span class="cart-count" data-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+
+  <nav class="desktop-navigation page-width" aria-label="{{ 'sections.header.primary_navigation' | t }}">
+    <ul>
+      {% if has_menu_links %}
+        {% for link in menu.links %}
+          <li>
+            {% if link.links != blank %}
+              <details class="desktop-navigation__item" data-nav-dropdown>
+                <summary>
+                  <span>{{ link.title | escape }}</span>
+                  {% render 'icon', name: 'chevron' %}
+                </summary>
+                <div class="desktop-navigation__submenu">
+                  <a href="{{ link.url }}" class="desktop-navigation__submenu-all">View all {{ link.title | escape }}</a>
+                  {% for child_link in link.links %}
+                    <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                  {% endfor %}
+                </div>
+              </details>
+            {% else %}
+              <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      {% else %}
+        <li><a href="{{ routes.all_products_collection_url }}">New Arrivals</a></li>
+        <li><a href="{{ routes.collections_url }}">Collections</a></li>
+        <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
+        <li><a href="{{ routes.root_url }}pages/jewellery-guide">Jewellery Guide</a></li>
+        <li><a href="{{ routes.root_url }}pages/about">Our Story</a></li>
+        <li><a href="{{ routes.root_url }}pages/faq">FAQs</a></li>
+        <li><a href="{{ routes.root_url }}pages/contact">Contact</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

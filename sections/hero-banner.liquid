@@ -1,0 +1,122 @@
+{% liquid
+  assign has_video_assets = false
+  assign fallback_image_url = 'hero-jewelry.jpg' | asset_url
+  assign fallback_poster = fallback_image_url
+
+  if section.settings.image != blank
+    assign fallback_poster = section.settings.image | image_url: width: 2400
+  endif
+
+  for block in section.blocks
+    if block.type == 'video' and block.settings.video_asset != blank
+      assign has_video_assets = true
+    endif
+  endfor
+%}
+<section
+  class="hero-banner{% if section.settings.text_light %} hero-banner--light{% endif %}"
+  style="--hero-height: {{ section.settings.height }}px; --hero-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+  {% if has_video_assets %}
+    data-hero-rotation
+    data-rotation-seconds="{{ section.settings.rotation_seconds }}"
+  {% endif %}
+>
+  <div class="hero-banner__media">
+    {% if section.settings.image != blank %}
+      {% assign hero_alt = section.settings.image.alt | default: section.settings.heading %}
+      <picture class="hero-banner__fallback">
+        {% if section.settings.mobile_image != blank %}
+          <source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 900 }}">
+        {% endif %}
+        {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', widths: '750, 1100, 1500, 2000, 2400', sizes: '100vw', alt: hero_alt }}
+      </picture>
+    {% else %}
+      <img class="hero-banner__fallback-image" src="{{ fallback_image_url }}" alt="" width="2400" height="1600" fetchpriority="high">
+    {% endif %}
+
+    {% for block in section.blocks %}
+      {% if block.type == 'video' and block.settings.video_asset != blank %}
+        {% assign video_poster = block.settings.poster_asset | strip %}
+        {% if video_poster != blank %}
+          {% assign video_poster = video_poster | asset_url %}
+        {% else %}
+          {% assign video_poster = fallback_poster %}
+        {% endif %}
+        <div class="hero-banner__video-slide" data-hero-slide aria-hidden="true" {{ block.shopify_attributes }}>
+          <video class="hero-banner__video" muted playsinline loop preload="none" poster="{{ video_poster }}">
+            <source
+              data-desktop-src="{{ block.settings.video_asset | strip | asset_url }}"
+              {% if block.settings.mobile_video_asset != blank %}
+                data-mobile-src="{{ block.settings.mobile_video_asset | strip | asset_url }}"
+              {% endif %}
+              type="video/mp4"
+            >
+          </video>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="hero-banner__content page-width">
+    {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.heading != blank %}<h1>{{ section.settings.heading | escape }}</h1>{% endif %}
+    {% if section.settings.text != blank %}<div class="hero-banner__text rte">{{ section.settings.text }}</div>{% endif %}
+    <div class="hero-banner__actions">
+      {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+        <a class="button button--light" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+      {% endif %}
+      {% if section.settings.secondary_button_label != blank and section.settings.secondary_button_link != blank %}
+        <a class="button button--outline-light" href="{{ section.settings.secondary_button_link }}">{{ section.settings.secondary_button_label | escape }}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero video",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Desktop image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "THE ATELIER EDIT" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Jewellery for your own kind of shine" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Heritage Indian artistry and fine modern silhouettes designed to move with you.</p>" },
+    { "type": "text", "id": "button_label", "label": "Primary button label", "default": "Explore the collection" },
+    { "type": "url", "id": "button_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_button_label", "label": "Secondary button label", "default": "Bridal & Heritage" },
+    { "type": "url", "id": "secondary_button_link", "label": "Secondary button link" },
+    { "type": "range", "id": "height", "min": 360, "max": 820, "step": 20, "unit": "px", "label": "Minimum height", "default": 660 },
+    { "type": "range", "id": "rotation_seconds", "min": 4, "max": 20, "step": 1, "unit": "s", "label": "Video rotation interval", "default": 8 },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 70, "step": 5, "unit": "%", "label": "Image overlay", "default": 35 },
+    { "type": "checkbox", "id": "text_light", "label": "Use light text", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Hero video",
+      "settings": [
+        {
+          "type": "text",
+          "id": "video_asset",
+          "label": "Desktop MP4 asset filename",
+          "info": "Upload an MP4 to the theme assets folder, then enter its exact filename."
+        },
+        {
+          "type": "text",
+          "id": "mobile_video_asset",
+          "label": "Mobile MP4 asset filename",
+          "info": "Optional portrait video for mobile. Leave blank to use the desktop clip."
+        },
+        {
+          "type": "text",
+          "id": "poster_asset",
+          "label": "Poster image filename",
+          "default": "hero-jewelry.jpg",
+          "info": "Optional image filename in assets. Defaults to hero-jewelry.jpg."
+        }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Hero video" }]
+}
+{% endschema %}

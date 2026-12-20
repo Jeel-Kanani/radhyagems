@@ -1,0 +1,71 @@
+<section class="section-block page-width social-gallery" data-reveal>
+  <div class="section-heading section-heading--row">
+    <div>
+      {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+    </div>
+    {% if section.settings.handle_label != blank %}
+      <a class="text-button" href="{{ section.settings.profile_link | default: settings.social_instagram_link | default: routes.all_products_collection_url }}" {% if section.settings.profile_link != blank or settings.social_instagram_link != blank %}target="_blank" rel="noopener noreferrer"{% endif %}>
+        {{ section.settings.handle_label | escape }}
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="social-gallery__grid" data-stagger>
+    {% for block in section.blocks %}
+      {% assign tile_link = block.settings.link | default: routes.all_products_collection_url %}
+      {% assign asset_name = block.settings.image_asset | strip %}
+      <a class="social-gallery__tile" href="{{ tile_link }}" {{ block.shopify_attributes }}>
+        {% if block.settings.image != blank %}
+          {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '240, 420, 640, 800', sizes: '(min-width: 990px) 16vw, 33vw', alt: block.settings.caption | default: 'Radhya Gems community styling' }}
+        {% elsif asset_name != blank %}
+          <img src="{{ asset_name | asset_url }}" alt="{{ block.settings.caption | default: 'Radhya Gems jewellery look' | escape }}" loading="lazy" width="600" height="600">
+        {% else %}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+        <span class="social-gallery__overlay">
+          {% render 'icon', name: 'heart' %}
+          <span>{{ block.settings.caption | default: 'Shop the look' | escape }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Social gallery",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Worn by You" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Styled in real life" },
+    { "type": "text", "id": "handle_label", "label": "Social handle label", "default": "Follow @radhyagems" },
+    { "type": "url", "id": "profile_link", "label": "Instagram profile link" }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Gallery photo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_asset", "label": "Fallback theme image filename", "default": "everyday-luxury.jpg" },
+        { "type": "text", "id": "caption", "label": "Hover caption", "default": "Shop the look" },
+        { "type": "url", "id": "link", "label": "Product or collection link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Social gallery",
+      "blocks": [
+        { "type": "photo", "settings": { "image_asset": "bridal-heritage.jpg", "caption": "Bridal Choker" } },
+        { "type": "photo", "settings": { "image_asset": "diamond-ring.jpg", "caption": "18K Solitaire" } },
+        { "type": "photo", "settings": { "image_asset": "everyday-luxury.jpg", "caption": "Layering Edit" } },
+        { "type": "photo", "settings": { "image_asset": "gold-hoops.jpg", "caption": "Sculpted Hoops" } },
+        { "type": "photo", "settings": { "image_asset": "gift-atelier.jpg", "caption": "Gift Atelier" } },
+        { "type": "photo", "settings": { "image_asset": "necklace-detail.jpg", "caption": "Everyday Chain" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

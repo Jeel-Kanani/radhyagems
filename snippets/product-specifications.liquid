@@ -1,0 +1,50 @@
+{% liquid
+  assign mf_material = product.metafields.custom.material.value
+  assign mf_purity = product.metafields.custom.purity.value
+  assign mf_weight = product.metafields.custom.metal_weight.value
+  assign mf_gem = product.metafields.custom.gemstone.value
+  assign mf_gem_wt = product.metafields.custom.gemstone_weight.value
+  assign mf_cert = product.metafields.custom.certification.value
+  assign mf_origin = product.metafields.custom.origin.value
+  assign mf_dims = product.metafields.custom.product_dimensions.value
+  assign mf_making = product.metafields.custom.making_charges.value
+  assign has_specs = false
+  if mf_material != blank or mf_purity != blank or mf_weight != blank or mf_gem != blank or mf_gem_wt != blank or mf_cert != blank or mf_origin != blank or mf_dims != blank
+    assign has_specs = true
+  endif
+%}
+<details class="product-accordion" open>
+  <summary>
+    <span>Jewellery Specifications</span>
+    <span class="product-accordion__icon" aria-hidden="true">+</span>
+  </summary>
+  <div class="rte">
+    <dl class="product-specs-table">
+      {% if mf_material != blank %}
+        <div><dt>Material</dt><dd>{{ mf_material | escape }}</dd></div>
+      {% else %}
+        <div><dt>Atelier</dt><dd>{{ product.vendor | default: 'RADHYA GEMS' | escape }}</dd></div>
+      {% endif %}
+      {% if mf_purity != blank %}<div><dt>Purity / Grade</dt><dd>{{ mf_purity | escape }}</dd></div>{% endif %}
+      {% if mf_weight != blank %}
+        <div><dt>Metal Weight</dt><dd>{{ mf_weight | escape }}</dd></div>
+      {% elsif current_variant.weight > 0 %}
+        <div><dt>Approx. Weight</dt><dd>{{ current_variant.weight | weight_with_unit }}</dd></div>
+      {% endif %}
+      {% if mf_gem != blank %}<div><dt>Gemstone</dt><dd>{{ mf_gem | escape }}</dd></div>{% endif %}
+      {% if mf_gem_wt != blank %}<div><dt>Gemstone Weight</dt><dd>{{ mf_gem_wt | escape }}</dd></div>{% endif %}
+      {% if mf_cert != blank %}<div><dt>Certification</dt><dd>{{ mf_cert | escape }}</dd></div>{% endif %}
+      {% if mf_dims != blank %}<div><dt>Dimensions</dt><dd>{{ mf_dims | escape }}</dd></div>{% endif %}
+      {% if mf_making != blank %}<div><dt>Craftsmanship</dt><dd>{{ mf_making | escape }}</dd></div>{% endif %}
+      {% if mf_origin != blank %}<div><dt>Origin</dt><dd>{{ mf_origin | escape }}</dd></div>{% endif %}
+      {% unless has_specs %}
+        {% if product.type != blank %}<div><dt>Category</dt><dd>{{ product.type | escape }}</dd></div>{% endif %}
+        {% unless product.has_only_default_variant %}
+          {% for option in product.options_with_values %}
+            <div><dt>{{ option.name | escape }}</dt><dd>{{ option.values | join: ', ' | escape }}</dd></div>
+          {% endfor %}
+        {% endunless %}
+      {% endunless %}
+    </dl>
+  </div>
+</details>

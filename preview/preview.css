@@ -1,0 +1,50 @@
+:root {
+  --color-ink: #292521;
+  --color-background: #fbf8f3;
+  --color-surface: #f1eae0;
+  --color-accent: #9b7549;
+  --page-width: 1360px;
+  --font-heading: "Baskervville", "Baskerville Old Face", "Playfair Display", Georgia, serif;
+  --font-body: "Assistant", Arial, sans-serif;
+}
+
+.preview-notice {
+  padding: 0.55rem 1rem;
+  background: #292521;
+  color: #fff;
+  font: 0.68rem/1.4 Arial, sans-serif;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.preview-notice strong {
+  font-weight: 600;
+}
+
+.preview-page-nav a[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+.preview-page-intro {
+  max-width: 44rem;
+  margin: 0 auto clamp(2rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.preview-demo-note {
+  color: #6a5a47;
+  font-size: 0.78rem;
+}
+
+.preview-contact-status {
+  padding: 0.9rem 1rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+@media (max-width: 640px) {
+  .preview-notice {
+    font-size: 0.6rem;
+  }
+}

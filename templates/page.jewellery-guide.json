@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-jewellery-guide",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

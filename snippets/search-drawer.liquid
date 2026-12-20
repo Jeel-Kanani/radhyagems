@@ -1,0 +1,38 @@
+<dialog class="search-drawer" id="SearchDrawer" aria-labelledby="SearchDrawerTitle">
+  <div class="search-drawer__panel page-width">
+    <div class="search-drawer__header">
+      <h2 id="SearchDrawerTitle" class="visually-hidden">{{ 'general.search' | t }}</h2>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-drawer__form" data-predictive-search-form>
+        <label class="visually-hidden" for="DrawerSearchInput">{{ 'general.search_placeholder' | t }}</label>
+        <span class="search-drawer__icon" aria-hidden="true">{% render 'icon', name: 'search' %}</span>
+        <input
+          id="DrawerSearchInput"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'general.search_placeholder' | t }}"
+          autocomplete="off"
+          data-predictive-search-input
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button class="button button--primary" type="submit">{{ 'general.search' | t }}</button>
+      </form>
+      <button class="icon-button" type="button" data-close-search aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', name: 'close' %}
+      </button>
+    </div>
+
+    <div class="search-drawer__quick-links" data-search-quick-links>
+      <p class="eyebrow">{{ 'general.search_popular' | t }}</p>
+      <div class="search-drawer__chips">
+        <a href="{{ routes.all_products_collection_url }}" class="search-chip">Shop All</a>
+        <a href="{{ routes.search_url }}?q=ring" class="search-chip">Rings</a>
+        <a href="{{ routes.search_url }}?q=necklace" class="search-chip">Necklaces</a>
+        <a href="{{ routes.search_url }}?q=earring" class="search-chip">Earrings</a>
+        <a href="{{ routes.search_url }}?q=bracelet" class="search-chip">Bracelets</a>
+      </div>
+    </div>
+
+    <div class="search-drawer__results" data-predictive-search-results aria-live="polite" hidden></div>
+  </div>
+</dialog>

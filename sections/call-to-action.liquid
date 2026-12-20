@@ -1,0 +1,31 @@
+<section class="call-to-action page-width">
+  {% if section.settings.image != blank %}
+    {% assign cta_image_alt = section.settings.image.alt | default: section.settings.heading %}
+    <div class="call-to-action__media">
+      {{ section.settings.image | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '540, 800, 1200, 1600, 1800', sizes: '100vw', alt: cta_image_alt }}
+    </div>
+  {% endif %}
+  <div class="call-to-action__content">
+    {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+    {% if section.settings.text != blank %}<div class="rte">{{ section.settings.text }}</div>{% endif %}
+    {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+      <a class="button button--light" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Editorial call to action",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A more personal experience" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Invite customers to explore, get advice, or book a consultation.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Get in touch" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Editorial call to action" }]
+}
+{% endschema %}

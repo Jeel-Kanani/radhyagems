@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf8f3">
+    <link rel="icon" href="data:,">
+    <title>Jewellery Piece — RADHYA GEMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/base.css">
+    <script src="../assets/luxury-motion.js" defer></script>
+    <script src="demo-products.js?v=4" defer></script>
+    <script src="preview-app.js" defer></script>
+    <script src="product-page.js" defer></script>
+    <style>
+      :root {
+        --color-ink: #171310;
+        --color-background: #fbf8f3;
+        --color-surface: #f1eae0;
+        --color-accent: #9b7549;
+        --page-width: 1360px;
+        --font-heading: "Cormorant Garamond", Georgia, serif;
+        --font-body: "Plus Jakarta Sans", -apple-system, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="announcement-bar announcement-bar--dark" role="region" aria-label="Announcement">
+      Complimentary velvet keepsake box &amp; insured shipping · Explore New Arrivals
+    </div>
+    <header class="site-header">
+      <div class="site-header__main page-width">
+        <div class="site-header__utilities site-header__utilities--left">
+          <details class="mobile-menu">
+            <summary class="icon-button" aria-label="Open menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="mobile-menu__panel">
+              <div class="mobile-menu__top"><span>RADHYA GEMS</span><button class="icon-button" type="button" aria-label="Close menu" onclick="this.closest('details').open=false">✕</button></div>
+              <nav aria-label="Mobile navigation">
+                <ul class="mobile-menu__list">
+                  <li><a href="index.html">Home</a></li>
+                  <li><a href="collection.html?category=all">Shop All</a></li>
+                  <li><a href="guide.html">Jewellery Guide</a></li>
+                  <li><a href="about.html">Our Story</a></li>
+                  <li><a href="contact.html">Contact</a></li>
+                  <li><a href="faq.html">FAQs</a></li>
+                </ul>
+              </nav>
+            </div>
+          </details>
+          <a class="icon-button" href="#" data-open-search aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
+          </a>
+        </div>
+        <a class="site-header__brand" href="index.html" aria-label="RADHYA GEMS home"><span>RADHYA GEMS</span></a>
+        <div class="site-header__utilities site-header__utilities--right">
+          <a class="icon-button site-header__cart" href="#" data-open-cart aria-label="Shopping bag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            <span class="cart-count" data-cart-count>0</span>
+          </a>
+        </div>
+      </div>
+      <nav class="desktop-navigation page-width" aria-label="Primary navigation">
+        <ul>
+          <li><a href="collection.html?category=new-arrivals">New Arrivals</a></li>
+          <li><a href="collection.html?category=all">Shop All</a></li>
+          <li><a href="collection.html?category=Rings">Rings</a></li>
+          <li><a href="collection.html?category=Necklaces">Necklaces</a></li>
+          <li><a href="collection.html?category=Earrings">Earrings</a></li>
+          <li><a href="collection.html?category=Bracelets">Bracelets</a></li>
+          <li><a href="collection.html?category=Pendants">Pendants</a></li>
+          <li><a href="guide.html">Jewellery Guide</a></li>
+          <li><a href="about.html">Our Story</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="MainContent">
+      <div class="product-breadcrumb page-width">
+        <a href="index.html">Home</a><span aria-hidden="true">/</span>
+        <a href="collection.html?category=all">Jewellery</a><span aria-hidden="true">/</span>
+        <span data-product-category>Rings</span>
+      </div>
+
+      <section class="product-page page-width" data-product-root>
+        <div class="product-gallery-wrap">
+          <div class="product-gallery__stage">
+            <div class="product-gallery__slide is-active">
+              <img data-product-image src="images/diamond-ring.jpg" alt="Jewellery piece" width="1000" height="1250">
+            </div>
+          </div>
+          <div class="product-gallery__thumbs">
+            <button type="button" class="product-gallery__thumb is-active" data-thumb-src><img src="images/diamond-ring.jpg" alt="Primary view"></button>
+            <button type="button" class="product-gallery__thumb" data-thumb-src><img data-product-image-secondary src="images/ring-detail.jpg" alt="Detail view"></button>
+          </div>
+        </div>
+
+        <div class="product-info">
+          <div class="product-info__top-meta">
+            <p class="eyebrow" data-product-category>Rings</p>
+            <button type="button" class="text-button product-tryon-trigger" data-open-tryon data-tryon-title="Jewellery Piece" data-tryon-type="rings" data-tryon-image="images/diamond-ring.jpg">
+              <span>Virtual try-on</span>
+            </button>
+          </div>
+
+          <h1 data-product-title>Lumière 18K Solitaire Ring</h1>
+          <div class="product-info__price" data-product-price><span>$340.00</span></div>
+          <p class="product-tax-emi">Inclusive of luxury keepsake packaging · Taxes/GST &amp; EMI options shown at checkout</p>
+          <p class="product-availability">In stock — ready to dispatch</p>
+
+          <form class="product-form" data-demo-product-form>
+            <fieldset class="product-option-group">
+              <div class="product-option-group__header">
+                <legend>Metal Color: <strong data-demo-color-label>Yellow Gold</strong></legend>
+              </div>
+              <div class="product-option-pills" data-demo-color-pills></div>
+            </fieldset>
+
+            <fieldset class="product-option-group">
+              <div class="product-option-group__header">
+                <legend>Metal Purity: <strong data-demo-purity-label>18K (750)</strong></legend>
+              </div>
+              <div class="product-option-pills" data-demo-purity-pills></div>
+            </fieldset>
+
+            <fieldset class="product-option-group">
+              <div class="product-option-group__header">
+                <legend><span data-demo-option-label>Ring size</span>: <strong data-demo-option-value></strong></legend>
+                <button type="button" class="text-button product-size-guide-btn" data-open-size-guide>Size guide</button>
+              </div>
+              <div class="product-option-pills" data-demo-option-pills></div>
+            </fieldset>
+
+            <details class="product-custom-note">
+              <summary>Add custom engraving, sizing request, or gift message (optional)</summary>
+              <div class="product-custom-note__fields">
+                <label for="PreviewCustomNote">
+                  <span>Engraving / Sizing Note</span>
+                  <input id="PreviewCustomNote" type="text" placeholder="e.g., Initials R & K, or custom 17 in length">
+                </label>
+              </div>
+            </details>
+
+            <div class="product-form__purchase-row">
+              <div class="product-form__quantity">
+                <div class="quantity-stepper">
+                  <button type="button" class="quantity-stepper__btn" data-qty-step="-1" aria-label="Decrease quantity">−</button>
+                  <input id="DemoProductQuantity" type="number" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+                  <button type="button" class="quantity-stepper__btn" data-qty-step="1" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+              <button class="button button--primary" type="submit">Add to bag</button>
+              <button type="button" class="button button--outline product-form__wishlist-btn" data-pdp-wishlist data-wishlist-toggle="" aria-pressed="false" aria-label="Save to wishlist">♡</button>
+            </div>
+            <p class="form-status" data-demo-product-status role="status" aria-live="polite"></p>
+          </form>
+
+          <a class="button button--outline button--full product-appointment-btn" href="contact.html">Ask our Concierge / Custom Order</a>
+
+          <ul class="product-trust-list">
+            <li><span>Signature velvet keepsake box &amp; polishing pouch</span></li>
+            <li><span>Transparent specifications &amp; insured packaging</span></li>
+            <li><span>UPI, Cards, Net Banking &amp; International checkout</span></li>
+          </ul>
+
+          <div class="product-info__description rte"><p data-product-description></p></div>
+
+          <div class="product-accordions">
+            <details class="product-accordion" open>
+              <summary><span>Jewellery Specifications</span><span class="product-accordion__icon">+</span></summary>
+              <div class="rte"><dl class="product-specs-table" data-demo-specs></dl></div>
+            </details>
+            <details class="product-accordion">
+              <summary><span>Shipping, Insurance &amp; Exchange</span><span class="product-accordion__icon">+</span></summary>
+              <div class="rte"><p>Arrives in a protective Radhya Gems velvet keepsake box with tracked domestic and international courier options.</p></div>
+            </details>
+            <details class="product-accordion">
+              <summary><span>Jewellery Care</span><span class="product-accordion__icon">+</span></summary>
+              <div class="rte"><p>Store pieces separately away from humidity and perfume. Wipe gently with a soft dry cloth after wear.</p></div>
+            </details>
+          </div>
+        </div>
+
+        <div class="product-sticky-bar is-visible">
+          <div class="product-sticky-bar__info">
+            <span class="product-sticky-bar__title" data-product-sticky-title>Lumière 18K Solitaire Ring</span>
+          </div>
+          <div class="product-sticky-bar__actions">
+            <strong data-product-sticky-price>$340.00</strong>
+            <button class="button button--primary" type="button" data-demo-sticky-add>Add to bag</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block page-width">
+        <div class="section-heading section-heading--row">
+          <div><p class="eyebrow">Curated pairings</p><h2>Matching pieces you may like</h2></div>
+          <a class="text-button" href="collection.html?category=all">Explore all</a>
+        </div>
+        <div class="product-grid product-grid--rail" id="PreviewRecGrid"></div>
+      </section>
+
+      <section class="section-block page-width" id="PreviewRecentSection" hidden>
+        <div class="section-heading section-heading--row">
+          <div><p class="eyebrow">Your browsing history</p><h2>Recently viewed pieces</h2></div>
+        </div>
+        <div class="product-grid product-grid--rail" id="PreviewRecentGrid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__main page-width">
+        <div class="site-footer__intro"><a class="site-footer__brand" href="index.html">RADHYA GEMS</a><p>Fine everyday silhouettes, luminous gemstones, and heirloom-inspired designs.</p></div>
+        <div class="site-footer__menus">
+          <div class="site-footer__menu-col"><h2>Shop</h2><ul><li><a href="collection.html?category=all">All Jewellery</a></li><li><a href="collection.html?category=Rings">Rings</a></li><li><a href="collection.html?category=Necklaces">Necklaces</a></li></ul></div>
+          <div class="site-footer__menu-col"><h2>Client Care</h2><ul><li><a href="guide.html">Jewellery Guide</a></li><li><a href="track-order.html">Track Order</a></li><li><a href="faq.html">FAQs &amp; Care</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+        </div>
+      </div>
+      <div class="site-footer__bottom page-width"><small>© 2026 RADHYA GEMS. All rights reserved.</small></div>
+    </footer>
+  </body>
+</html>

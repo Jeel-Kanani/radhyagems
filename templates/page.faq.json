@@ -1,0 +1,47 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-faq",
+      "blocks": {
+        "question1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find my ring size or earring carat weight?",
+            "answer": "<p>Every product page opens our Size Guide with exact inside diameter (mm &amp; inches) mapped across US 3.25–9.5, UK F–T, and EU 44.5–61 ring sizes, plus our Earring Carat Weight Guide (1.00, 2.00 &amp; 3.00 CTW detachable jacket sets) and necklace/bracelet lengths.</p>"
+          }
+        },
+        "question5": {
+          "type": "question",
+          "settings": {
+            "question": "What metals, stones, and custom cuts can I order?",
+            "answer": "<p>Pieces can be crafted in 10K, 14K, or 18K Solid Gold (Yellow, White, or Rose), 22K Gold, or 925 Sterling Silver, set with Lab-Grown Diamonds (with IGI reports on applicable fine solitaires), Moissanite, or coloured stones across Round, Oval, Pear, Emerald, Marquise, Asscher, Heart, Princess, Radiant, Cushion, Crisscut, and Kite silhouettes.</p>"
+          }
+        },
+        "question2": {
+          "type": "question",
+          "settings": {
+            "question": "How should I care for my jewellery?",
+            "answer": "<p>Store each piece separately in its soft pouch away from moisture, perfume, and lotions. Gently wipe with a clean, dry microfiber cloth after wearing to preserve its natural lustre.</p>"
+          }
+        },
+        "question3": {
+          "type": "question",
+          "settings": {
+            "question": "Do orders arrive in gift-ready packaging?",
+            "answer": "<p>Yes. Every piece arrives in a signature RADHYA GEMS keepsake box with protective storage pouch. You may also add a complimentary handwritten gift note inside your shopping bag before checkout.</p>"
+          }
+        },
+        "question4": {
+          "type": "question",
+          "settings": {
+            "question": "What are your shipping and return options?",
+            "answer": "<p>Tracked shipping rates and delivery estimates are displayed clearly at checkout. Please review our shipping and returns policies linked in the footer, or reach out to our client concierge for order assistance.</p>"
+          }
+        }
+      },
+      "block_order": ["question1", "question5", "question2", "question3", "question4"],
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

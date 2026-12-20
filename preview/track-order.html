@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf8f3">
+    <link rel="icon" href="data:,">
+    <title>Track Order — RADHYA GEMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/base.css">
+    <script src="../assets/luxury-motion.js" defer></script>
+    <script src="demo-products.js?v=4" defer></script>
+    <script src="preview-app.js" defer></script>
+    <style>:root { --color-ink: #171310; --color-background: #fbf8f3; --color-surface: #f1eae0; --color-accent: #9b7549; --page-width: 1360px; --font-heading: "Cormorant Garamond", Georgia, serif; --font-body: "Plus Jakarta Sans", -apple-system, sans-serif; }</style>
+  </head>
+  <body>
+    <div class="announcement-bar announcement-bar--dark">Complimentary velvet keepsake box &amp; insured shipping — RADHYA GEMS</div>
+    <header class="site-header">
+      <div class="site-header__main page-width">
+        <div class="site-header__utilities site-header__utilities--left">
+          <details class="mobile-menu"><summary class="icon-button" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg></summary><div class="mobile-menu__panel"><div class="mobile-menu__top"><span>RADHYA GEMS</span><button class="icon-button" type="button" onclick="this.closest('details').open=false">✕</button></div><ul class="mobile-menu__list"><li><a href="index.html">Home</a></li><li><a href="collection.html?category=all">Shop All</a></li><li><a href="guide.html">Jewellery Guide</a></li><li><a href="track-order.html">Track Order</a></li><li><a href="about.html">Our Story</a></li><li><a href="contact.html">Contact</a></li><li><a href="faq.html">FAQs</a></li></ul></div></details>
+          <a class="icon-button" href="#" data-open-search aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5" stroke-linecap="round"/></svg></a>
+        </div>
+        <a class="site-header__brand" href="index.html"><span>RADHYA GEMS</span></a>
+        <div class="site-header__utilities site-header__utilities--right"><a class="icon-button site-header__cart" href="#" data-open-cart aria-label="Shopping bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 8h14l1 13H4L5 8Z" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-count" data-cart-count>0</span></a></div>
+      </div>
+      <nav class="desktop-navigation page-width"><ul><li><a href="index.html">Home</a></li><li><a href="collection.html?category=all">Shop All</a></li><li><a href="guide.html">Jewellery Guide</a></li><li><a href="track-order.html" aria-current="page">Track Order</a></li><li><a href="about.html">Our Story</a></li><li><a href="faq.html">FAQs</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+    </header>
+    <main id="MainContent">
+      <section class="section-block page-width track-page">
+        <header class="contact-page__intro">
+          <p class="eyebrow">Order Status &amp; Dispatch</p>
+          <h1>Track Your Order</h1>
+          <p>Check the live shipment status of your insured Radhya Gems order.</p>
+        </header>
+        <div class="track-card">
+          <form class="track-form" onsubmit="event.preventDefault(); document.getElementById('PreviewTrackMsg').textContent='Check your confirmation email for live courier tracking for ' + document.getElementById('TrackOrderNum').value + '.';">
+            <label for="TrackOrderNum">Order Number *<input id="TrackOrderNum" type="text" placeholder="e.g., #RG1042" required></label>
+            <label for="TrackOrderEmail">Email Address *<input id="TrackOrderEmail" type="email" placeholder="you@example.com" required></label>
+            <button type="submit" class="button button--primary button--full">Check Order Status</button>
+            <p id="PreviewTrackMsg" class="form-status" role="status"></p>
+          </form>
+          <div class="track-card__links"><p>Need immediate courier assistance? <a href="contact.html" style="text-decoration: underline;">Contact our concierge</a>.</p></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="site-footer__main page-width"><div class="site-footer__intro"><a class="site-footer__brand" href="index.html">RADHYA GEMS</a><p>Fine everyday silhouettes, luminous gemstones, and heirloom-inspired designs.</p></div><div class="site-footer__menus"><div class="site-footer__menu-col"><h2>Shop</h2><ul><li><a href="collection.html?category=all">All Jewellery</a></li><li><a href="guide.html">Jewellery Guide</a></li></ul></div><div class="site-footer__menu-col"><h2>Client Care</h2><ul><li><a href="track-order.html">Track Order</a></li><li><a href="faq.html">FAQs</a></li><li><a href="contact.html">Contact</a></li></ul></div></div></div><div class="site-footer__bottom page-width"><small>© 2026 RADHYA GEMS. All rights reserved.</small></div></footer>
+  </body>
+</html>

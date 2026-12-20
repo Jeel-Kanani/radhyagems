@@ -1,0 +1,211 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Radhya Atelier",
+    "theme_author": "Radhya Gems",
+    "theme_version": "3.0.0",
+    "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes",
+    "theme_support_url": "https://help.shopify.com/"
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Store display name",
+        "default": "RADHYA GEMS"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Custom logo override",
+        "info": "Leave blank to display the bespoke Radhya Gems crest lockup."
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 80,
+        "max": 320,
+        "step": 8,
+        "unit": "px",
+        "label": "Logo width",
+        "default": 176
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon image"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_header_font",
+        "label": "Heading font",
+        "default": "baskervville_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "Body font",
+        "default": "assistant_n4"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text",
+        "default": "#171310"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Page background",
+        "default": "#fbf8f3"
+      },
+      {
+        "type": "color",
+        "id": "color_surface",
+        "label": "Warm surface",
+        "default": "#f1eae0"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent",
+        "default": "#9b7549"
+      }
+    ]
+  },
+  {
+    "name": "Layout & markets",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "min": 960,
+        "max": 1600,
+        "step": 40,
+        "unit": "px",
+        "label": "Maximum content width",
+        "default": 1360
+      },
+      {
+        "type": "checkbox",
+        "id": "show_country_selector",
+        "label": "Show currency / country selector",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Cart, wishlist & search",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "cart_show_shipping_bar",
+        "label": "Show complimentary shipping progress bar",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "cart_free_shipping_threshold",
+        "label": "Free shipping threshold (in store currency)",
+        "default": 150,
+        "info": "Set to 0 to disable the progress bar."
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_enable_note",
+        "label": "Enable gift message / order note in bag",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_wishlist",
+        "label": "Enable wishlist drawer & save icons",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "predictive_search_enabled",
+        "label": "Enable live predictive search",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Jewellery concierge & delivery",
+    "settings": [
+      {
+        "type": "text",
+        "id": "whatsapp_number",
+        "label": "WhatsApp concierge number (digits with country code)",
+        "info": "Example: 919876543210. Leave blank to hide WhatsApp buttons."
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_default_message",
+        "label": "Default WhatsApp message",
+        "default": "Hello Radhya Gems, I would like assistance choosing a piece."
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_enable_floating",
+        "label": "Show floating WhatsApp concierge button",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "delivery_estimate_domestic",
+        "label": "Domestic delivery estimate copy",
+        "default": "Insured dispatch in 2–4 business days across India."
+      },
+      {
+        "type": "text",
+        "id": "delivery_estimate_intl",
+        "label": "International delivery estimate copy",
+        "default": "Tracked international courier in 5–9 business days."
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_virtual_tryon",
+        "label": "Enable interactive Virtual Try-On preview",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "url",
+        "id": "social_instagram_link",
+        "label": "Instagram"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook_link",
+        "label": "Facebook"
+      },
+      {
+        "type": "url",
+        "id": "social_pinterest_link",
+        "label": "Pinterest"
+      },
+      {
+        "type": "url",
+        "id": "social_tiktok_link",
+        "label": "TikTok"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube_link",
+        "label": "YouTube"
+      }
+    ]
+  }
+]

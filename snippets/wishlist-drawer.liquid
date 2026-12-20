@@ -1,0 +1,22 @@
+<dialog class="cart-drawer wishlist-drawer" id="WishlistDrawer" aria-labelledby="WishlistDrawerTitle">
+  <div class="cart-drawer__panel">
+    <div class="cart-drawer__header">
+      <h2 id="WishlistDrawerTitle">{{ 'wishlist.title' | t }} <span data-wishlist-count>(0)</span></h2>
+      <button class="icon-button" type="button" data-close-wishlist aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', name: 'close' %}
+      </button>
+    </div>
+    <div class="cart-drawer__content" data-wishlist-content aria-live="polite">
+      <div class="cart-drawer__empty">
+        <p>{{ 'wishlist.empty' | t }}</p>
+        <a class="button button--outline" href="{{ routes.all_products_collection_url }}">{{ 'wishlist.explore' | t }}</a>
+      </div>
+    </div>
+    <div class="cart-drawer__footer" data-wishlist-footer hidden>
+      <div class="cart-drawer__links">
+        <a class="text-button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+        <button class="text-button" type="button" data-clear-wishlist>{{ 'wishlist.clear' | t }}</button>
+      </div>
+    </div>
+  </div>
+</dialog>

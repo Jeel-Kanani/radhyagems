@@ -1,0 +1,165 @@
+{% assign brand_name = settings.brand_name | default: shop.name %}
+<footer class="site-footer">
+  <div class="site-footer__main page-width">
+    <div class="site-footer__intro">
+      <a class="site-footer__brand" href="{{ routes.root_url }}">
+        {% if settings.logo != blank %}
+          {{ settings.logo | image_url: width: 360 | image_tag: loading: 'lazy', class: 'site-footer__logo', alt: brand_name }}
+        {% else %}
+          {% render 'brand-logo', variant: 'footer' %}
+        {% endif %}
+      </a>
+      {% if section.settings.description != blank %}
+        <div class="rte">{{ section.settings.description }}</div>
+      {% endif %}
+      {% if section.settings.newsletter_enable %}
+        <div class="site-footer__newsletter">
+          <h2>{{ section.settings.newsletter_heading | escape }}</h2>
+          {% if section.settings.newsletter_subtext != blank %}
+            <p class="site-footer__newsletter-subtext">{{ section.settings.newsletter_subtext | escape }}</p>
+          {% endif %}
+          {% form 'customer', class: 'newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="visually-hidden" for="NewsletterEmail-{{ section.id }}">{{ 'sections.footer.email_label' | t }}</label>
+            <input id="NewsletterEmail-{{ section.id }}" type="email" name="contact[email]" value="{{ form.email }}" autocomplete="email" autocorrect="off" autocapitalize="off" required placeholder="{{ 'sections.footer.email_label' | t }}">
+            <button class="button button--primary" type="submit">{{ section.settings.newsletter_button | escape }}</button>
+            {% if form.posted_successfully? %}<p class="form-status--success" role="status">{{ 'sections.footer.newsletter_success' | t }}</p>{% endif %}
+            {% if form.errors %}<div class="form-status" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+          {% endform %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="site-footer__menus">
+      <div class="site-footer__menu-col">
+        <h2>Shop</h2>
+        <ul>
+          <li><a href="{{ routes.all_products_collection_url }}">All Jewellery</a></li>
+          <li><a href="{{ routes.collections_url }}">Collections</a></li>
+          <li><a href="{{ routes.root_url }}pages/jewellery-guide">Jewellery Guide</a></li>
+          <li><a href="{{ routes.root_url }}pages/size-guide">Size Guide</a></li>
+          <li><a href="{{ routes.search_url }}">Search</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__menu-col">
+        <h2>Client Care</h2>
+        <ul>
+          <li><a href="{{ routes.root_url }}pages/about">Our Story</a></li>
+          <li><a href="{{ routes.root_url }}pages/track-order">Track Order</a></li>
+          <li><a href="{{ routes.root_url }}pages/faq">FAQs &amp; Care</a></li>
+          <li><a href="{{ routes.root_url }}pages/contact">Contact &amp; Concierge</a></li>
+          {% if settings.whatsapp_number != blank %}
+            <li><a href="https://wa.me/{{ settings.whatsapp_number | replace: '+', '' | replace: ' ', '' | escape }}" target="_blank" rel="noopener noreferrer">WhatsApp Assistance</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="site-footer__menu-col">
+        <h2>Policies</h2>
+        <ul>
+          <li><a href="/policies/shipping-policy">Shipping Policy</a></li>
+          <li><a href="/policies/refund-policy">Returns &amp; Exchange</a></li>
+          <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/policies/terms-of-service">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+      {% for block in section.blocks %}
+        {% if block.type == 'menu' and block.settings.menu != blank %}
+          <details class="footer-menu" open {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.heading | default: block.settings.menu.title | escape }}</summary>
+            <ul>
+              {% for link in block.settings.menu.links %}
+                <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="site-footer__bottom page-width">
+    <div class="site-footer__socials">
+      {% if settings.social_instagram_link != blank %}<a href="{{ settings.social_instagram_link }}" rel="me">{{ 'sections.footer.instagram' | t }}</a>{% endif %}
+      {% if settings.social_facebook_link != blank %}<a href="{{ settings.social_facebook_link }}" rel="me">{{ 'sections.footer.facebook' | t }}</a>{% endif %}
+      {% if settings.social_pinterest_link != blank %}<a href="{{ settings.social_pinterest_link }}" rel="me">{{ 'sections.footer.pinterest' | t }}</a>{% endif %}
+      {% if settings.social_tiktok_link != blank %}<a href="{{ settings.social_tiktok_link }}" rel="me">{{ 'sections.footer.tiktok' | t }}</a>{% endif %}
+      {% if settings.social_youtube_link != blank %}<a href="{{ settings.social_youtube_link }}" rel="me">{{ 'sections.footer.youtube' | t }}</a>{% endif %}
+    </div>
+
+    <small>&copy; {{ 'now' | date: '%Y' }} {{ brand_name | escape }}. All rights reserved.</small>
+
+    <div class="site-footer__payments-wrap">
+      {% if settings.show_country_selector and localization.available_countries.size > 1 %}
+        {% form 'localization', class: 'localization-form' %}
+          <label class="visually-hidden" for="FooterCountrySelect">Country / Currency</label>
+          <select id="FooterCountrySelect" name="country_code" class="localization-select" data-localization-select>
+            {% for country in localization.available_countries %}
+              <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+              </option>
+            {% endfor %}
+          </select>
+        {% endform %}
+      {% endif %}
+
+      {% if shop.enabled_payment_types != empty %}
+        <ul class="payment-icons" aria-label="{{ 'sections.footer.payment_methods' | t }}">
+          {% for type in shop.enabled_payment_types %}
+            <li>{{ type | payment_type_svg_tag }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="payment-badges-text">UPI · Cards · Net Banking · Insured Checkout</div>
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Store description",
+      "default": "<p>Fine everyday silhouettes, luminous gemstones, and heirloom-inspired designs crafted to celebrate every chapter.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "newsletter_enable",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "Private previews & seasonal releases"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_subtext",
+      "label": "Newsletter subtext",
+      "default": "Receive early access to limited editions, offers, and atelier stories."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button",
+      "label": "Newsletter button label",
+      "default": "Subscribe"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    }
+  ]
+}
+{% endschema %}

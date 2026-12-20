@@ -1,0 +1,143 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "close": "Close",
+    "open_menu": "Open menu",
+    "home": "Home",
+    "decrease_quantity": "Decrease quantity",
+    "increase_quantity": "Increase quantity",
+    "zoom_image": "Zoom product image"
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to bag",
+      "sold_out": "Sold out",
+      "unavailable": "Unavailable",
+      "sale": "Sale",
+      "quantity": "Quantity",
+      "from_price": "From {{ price }}",
+      "media_gallery": "Product images",
+      "sku": "SKU",
+      "size_guide": "Size guide",
+      "virtual_tryon": "Virtual try-on",
+      "recommendations_heading": "Matching pieces you may like",
+      "recently_viewed_heading": "Recently viewed pieces",
+      "in_stock": "In stock — ready to dispatch",
+      "out_of_stock": "Currently out of stock"
+    },
+    "card": {
+      "quick_add": "Quick add",
+      "quick_view": "Quick view",
+      "view_options": "Select options",
+      "save_wishlist": "Save to wishlist",
+      "remove_wishlist": "Remove from wishlist"
+    }
+  },
+  "wishlist": {
+    "title": "Saved Wishlist",
+    "empty": "You haven't saved any jewellery pieces yet.",
+    "explore": "Explore collections",
+    "clear": "Clear wishlist"
+  },
+  "cart": {
+    "title": "Your bag",
+    "empty": "Your bag is currently empty.",
+    "continue_shopping": "Explore the collection",
+    "subtotal": "Subtotal",
+    "checkout": "Proceed to checkout",
+    "update": "Update bag",
+    "remove": "Remove",
+    "added": "Added to your bag.",
+    "note_label": "Gift message or sizing instructions",
+    "note_placeholder": "Add a handwritten card note, gift wrap request, or sizing note...",
+    "note_saved": "Note saved",
+    "taxes_shipping_note": "Complimentary velvet box included. Taxes & GST calculated at checkout.",
+    "free_shipping_remaining": "Add {{ amount }} more for complimentary insured shipping",
+    "free_shipping_unlocked": "You have unlocked complimentary insured shipping"
+  },
+  "customer": {
+    "account": {
+      "title": "Account"
+    }
+  },
+  "general": {
+    "search": "Search",
+    "search_placeholder": "Search rings, necklaces, earrings...",
+    "search_popular": "Popular searches",
+    "search_view_all": "View all results for “{{ terms }}”",
+    "close": "Close",
+    "search_results": {
+      "results_count": "{{ count }} results for “{{ terms }}”",
+      "no_results": "No matching pieces found. Try another keyword or browse our collections."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "404": {
+      "title": "Page not found",
+      "message": "The page you are looking for may have moved or is no longer available.",
+      "back_home": "Return to home"
+    },
+    "password": {
+      "enter_using_password": "Enter using password",
+      "password_placeholder": "Enter store password",
+      "submit": "Enter",
+      "admin_link_html": "Store owner? <a href=\"/admin\">Sign in here</a>"
+    }
+  },
+  "collections": {
+    "general": {
+      "all_collections": "All collections",
+      "product_count": "{{ count }} pieces",
+      "filter_sort": "Filter",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear all",
+      "apply": "Apply filters",
+      "no_matches": "No pieces match the selected filters.",
+      "shop_collection": "Shop {{ title }}"
+    },
+    "sorting": {
+      "label": "Sort by"
+    }
+  },
+  "blogs": {
+    "general": {
+      "read_more": "Read story",
+      "back_to_blog": "Back to {{ title }}",
+      "no_articles": "Stories and styling notes are coming soon."
+    }
+  },
+  "sections": {
+    "announcement_bar": {
+      "label": "Store announcement"
+    },
+    "header": {
+      "primary_navigation": "Main navigation"
+    },
+    "footer": {
+      "email_label": "Email address",
+      "newsletter_success": "Thank you for joining the RADHYA GEMS journal.",
+      "payment_methods": "Payment methods",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "pinterest": "Pinterest",
+      "tiktok": "TikTok",
+      "youtube": "YouTube"
+    },
+    "featured_collection": {
+      "choose_collection": "Choose a collection in the section settings to display products."
+    }
+  }
+}

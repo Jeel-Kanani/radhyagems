@@ -1,0 +1,32 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "brand_name": "RADHYA GEMS",
+    "logo_width": 176,
+    "color_text": "#171310",
+    "color_background": "#fbf8f3",
+    "color_surface": "#f1eae0",
+    "color_accent": "#9b7549",
+    "page_width": 1360,
+    "show_country_selector": true,
+    "cart_show_shipping_bar": true,
+    "cart_free_shipping_threshold": 150,
+    "cart_enable_note": true,
+    "enable_wishlist": true,
+    "predictive_search_enabled": true,
+    "whatsapp_enable_floating": true,
+    "enable_virtual_tryon": true,
+    "type_header_font": "baskervville_n4",
+    "type_body_font": "assistant_n4",
+    "content_for_index": []
+  },
+  "presets": {}
+}

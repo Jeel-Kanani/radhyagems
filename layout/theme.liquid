@@ -1,0 +1,107 @@
+{% assign brand_name = settings.brand_name | default: shop.name %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_background }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if settings.favicon != blank %}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {% endif %}
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} – {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} – Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains brand_name %} – {{ brand_name }}{% endunless -%}
+    </title>
+    {% if page_description != blank %}
+      <meta name="description" content="{{ page_description | escape }}">
+    {% endif %}
+    {{ content_for_header }}
+    {% style %}
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      :root {
+        --font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-heading: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --color-ink: {{ settings.color_text }};
+        --color-background: {{ settings.color_background }};
+        --color-surface: {{ settings.color_surface }};
+        --color-accent: {{ settings.color_accent }};
+        --page-width: {{ settings.page_width }}px;
+      }
+    {% endstyle %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script>
+      window.themeConfig = {
+        moneyFormat: {{ shop.money_format | json }},
+        cartAddUrl: {{ routes.cart_add_url | json }},
+        cartChangeUrl: {{ routes.cart_change_url | json }},
+        cartUpdateUrl: {{ routes.cart_update_url | json }},
+        cartUrl: {{ routes.cart_url | json }},
+        searchUrl: {{ routes.search_url | json }},
+        predictiveSearchUrl: {{ routes.predictive_search_url | json }},
+        predictiveSearchEnabled: {{ settings.predictive_search_enabled | json }},
+        freeShippingEnabled: {{ settings.cart_show_shipping_bar | json }},
+        freeShippingThresholdCents: {{ settings.cart_free_shipping_threshold | default: 0 | times: 100 | json }},
+        wishlistEnabled: {{ settings.enable_wishlist | json }},
+        whatsappNumber: {{ settings.whatsapp_number | json }},
+        deliveryDomestic: {{ settings.delivery_estimate_domestic | json }},
+        deliveryIntl: {{ settings.delivery_estimate_intl | json }},
+        strings: {
+          emptyCart: {{ 'cart.empty' | t | json }},
+          quantity: {{ 'products.product.quantity' | t | json }},
+          decreaseQuantity: {{ 'accessibility.decrease_quantity' | t | json }},
+          increaseQuantity: {{ 'accessibility.increase_quantity' | t | json }},
+          remove: {{ 'cart.remove' | t | json }},
+          addToCart: {{ 'products.product.add_to_cart' | t | json }},
+          soldOut: {{ 'products.product.sold_out' | t | json }},
+          unavailable: {{ 'products.product.unavailable' | t | json }},
+          addedToCart: {{ 'cart.added' | t | json }},
+          update: {{ 'cart.update' | t | json }},
+          inStock: {{ 'products.product.in_stock' | t | json }},
+          outOfStock: {{ 'products.product.out_of_stock' | t | json }},
+          freeShippingRemaining: {{ 'cart.free_shipping_remaining' | t | json }},
+          freeShippingUnlocked: {{ 'cart.free_shipping_unlocked' | t | json }},
+          searchViewAll: {{ 'general.search_view_all' | t | json }},
+          noResults: {{ 'general.search_results.no_results' | t | json }},
+          noteSaved: {{ 'cart.note_saved' | t | json }},
+          wishlistEmpty: {{ 'wishlist.empty' | t | json }}
+        }
+      };
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
+    <script src="{{ 'hero-video.js' | asset_url }}" defer></script>
+    <script src="{{ 'luxury-motion.js' | asset_url }}" defer></script>
+  </head>
+  <body class="template-{{ template.name | handle }}">
+    <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+    {% sections 'header-group' %}
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+    {% sections 'footer-group' %}
+    {% render 'cart-drawer' %}
+    {% render 'search-drawer' %}
+    {% render 'quick-view-modal' %}
+    {% if settings.enable_wishlist %}
+      {% render 'wishlist-drawer' %}
+    {% endif %}
+    {% if settings.enable_virtual_tryon %}
+      {% render 'virtual-tryon-modal' %}
+    {% endif %}
+    {% if settings.whatsapp_enable_floating and settings.whatsapp_number != blank %}
+      <a
+        class="whatsapp-fab"
+        href="https://wa.me/{{ settings.whatsapp_number | replace: '+', '' | replace: ' ', '' | escape }}?text={{ settings.whatsapp_default_message | url_encode }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="WhatsApp Shopping Concierge"
+      >
+        {% render 'icon', name: 'whatsapp' %}
+        <span>Concierge</span>
+      </a>
+    {% endif %}
+  </body>
+</html>

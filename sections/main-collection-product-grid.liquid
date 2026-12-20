@@ -1,0 +1,153 @@
+{% paginate collection.products by section.settings.products_per_page %}
+  <section class="collection-page" id="CollectionSection-{{ section.id }}" data-collection-section="{{ section.id }}">
+    {% if section.settings.show_collection_image and collection.image %}
+      {% assign collection_image_alt = collection.image.alt | default: collection.title %}
+      <div class="collection-banner" style="--collection-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};">
+        {{ collection.image | image_url: width: 2400 | image_tag: loading: 'eager', widths: '750, 1100, 1500, 2000, 2400', sizes: '100vw', alt: collection_image_alt }}
+        <div class="collection-banner__content page-width">
+          <p class="eyebrow">Collection</p>
+          <h1>{{ collection.title | escape }}</h1>
+          {% if section.settings.show_description and collection.description != blank %}<div class="rte">{{ collection.description }}</div>{% endif %}
+        </div>
+      </div>
+    {% else %}
+      <header class="collection-heading page-width">
+        <p class="eyebrow">Collection</p>
+        <h1>{{ collection.title | escape }}</h1>
+        {% if section.settings.show_description and collection.description != blank %}<div class="rte">{{ collection.description }}</div>{% endif %}
+      </header>
+    {% endif %}
+
+    {% liquid
+      assign active_filter_count = 0
+      for filter in collection.filters
+        assign active_filter_count = active_filter_count | plus: filter.active_values.size
+        if filter.type == 'price_range'
+          if filter.min_value.value != null or filter.max_value.value != null
+            assign active_filter_count = active_filter_count | plus: 1
+          endif
+        endif
+      endfor
+    %}
+
+    <div class="collection-toolbar page-width">
+      <div class="collection-toolbar__left">
+        <button class="collection-toolbar__toggle" type="button" aria-expanded="false" aria-controls="CollectionFilters" data-filter-toggle>
+          <span>{{ 'collections.general.filter_sort' | t }}</span>
+          {% if active_filter_count > 0 %}
+            <span class="collection-toolbar__badge">{{ active_filter_count }}</span>
+          {% endif %}
+          <span class="collection-toolbar__plus" aria-hidden="true">+</span>
+        </button>
+        <span class="collection-toolbar__count">{{ 'collections.general.product_count' | t: count: collection.products_count }}</span>
+      </div>
+
+      <label class="collection-toolbar__sort">
+        <span class="visually-hidden">{{ 'collections.sorting.label' | t }}</span>
+        <select name="sort_by" form="CollectionFilters" data-collection-sort aria-label="{{ 'collections.sorting.label' | t }}">
+          {% for option in collection.sort_options %}
+            <option value="{{ option.value | escape }}" {% if option.value == collection.sort_by or collection.sort_by == blank and option.value == collection.default_sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    {% if active_filter_count > 0 %}
+      <div class="collection-active-filters page-width" aria-label="Active filters">
+        {% for filter in collection.filters %}
+          {% for value in filter.active_values %}
+            <a class="active-filter-chip" href="{{ value.url_to_remove }}" data-collection-ajax-link>
+              <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+              <span aria-hidden="true">&times;</span>
+            </a>
+          {% endfor %}
+          {% if filter.type == 'price_range' %}
+            {% if filter.min_value.value != null or filter.max_value.value != null %}
+              <a class="active-filter-chip" href="{{ filter.url_to_remove }}" data-collection-ajax-link>
+                <span>
+                  {{ filter.label | escape }}:
+                  {% if filter.min_value.value %}{{ filter.min_value.value | money }}{% else %}{{ 0 | money }}{% endif %}
+                  –
+                  {% if filter.max_value.value %}{{ filter.max_value.value | money }}{% else %}{{ filter.range_max | money }}{% endif %}
+                </span>
+                <span aria-hidden="true">&times;</span>
+              </a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        <a class="text-button" href="{{ collection.url }}" data-collection-ajax-link>{{ 'collections.general.clear' | t }}</a>
+      </div>
+    {% endif %}
+
+    <form class="collection-filters page-width" id="CollectionFilters" action="{{ collection.url }}" method="get" data-collection-filters hidden>
+      <div class="collection-filters__groups">
+        {% for filter in collection.filters %}
+          <details class="filter-group" open>
+            <summary>{{ filter.label | escape }}</summary>
+            {% if filter.type == 'price_range' %}
+              <div class="filter-group__price">
+                <label>
+                  <span>{{ 'collections.general.from' | t }}</span>
+                  <input type="number" name="{{ filter.min_value.param_name }}" min="0" value="{{ filter.min_value.value | divided_by: 100 | default: '' }}" placeholder="{{ filter.range_min | divided_by: 100 }}">
+                </label>
+                <label>
+                  <span>{{ 'collections.general.to' | t }}</span>
+                  <input type="number" name="{{ filter.max_value.param_name }}" min="0" value="{{ filter.max_value.value | divided_by: 100 | default: '' }}" placeholder="{{ filter.range_max | divided_by: 100 }}">
+                </label>
+              </div>
+            {% else %}
+              <ul>
+                {% for value in filter.values %}
+                  <li>
+                    <label class="filter-value{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                      <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                      <span>{{ value.label | escape }}</span>
+                      <small>{{ value.count }}</small>
+                    </label>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </details>
+        {% endfor %}
+      </div>
+      <div class="collection-filters__actions">
+        <a class="text-button" href="{{ collection.url }}" data-collection-ajax-link>{{ 'collections.general.clear' | t }}</a>
+        <button class="button button--primary" type="submit">{{ 'collections.general.apply' | t }}</button>
+      </div>
+    </form>
+
+    <div class="product-grid page-width" data-collection-grid>
+      {% for product in collection.products %}
+        {% render 'product-card', card_product: product %}
+      {% else %}
+        <div class="empty-state">
+          <p>{{ 'collections.general.no_matches' | t }}</p>
+          {% if active_filter_count > 0 %}
+            <a class="button button--outline" href="{{ collection.url }}" data-collection-ajax-link>{{ 'collections.general.clear' | t }}</a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if paginate.pages > 1 %}
+      <nav class="pagination page-width" aria-label="{{ 'general.pagination.label' | t }}">
+        {% if paginate.previous %}<a href="{{ paginate.previous.url }}" rel="prev" data-collection-ajax-link>{{ 'general.pagination.previous' | t }}</a>{% endif %}
+        <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+        {% if paginate.next %}<a href="{{ paginate.next.url }}" rel="next" data-collection-ajax-link>{{ 'general.pagination.next' | t }}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endpaginate %}
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "settings": [
+    { "type": "checkbox", "id": "show_collection_image", "label": "Show collection image", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 70, "step": 5, "unit": "%", "label": "Image overlay", "default": 25 },
+    { "type": "range", "id": "products_per_page", "min": 8, "max": 40, "step": 4, "label": "Products per page", "default": 16 }
+  ]
+}
+{% endschema %}

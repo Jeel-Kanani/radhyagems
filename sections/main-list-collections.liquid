@@ -1,0 +1,40 @@
+<section class="section-block page-width list-collections-page">
+  <header class="collection-heading">
+    <p class="eyebrow">Explore by category</p>
+    <h1>{{ 'collections.general.all_collections' | t }}</h1>
+  </header>
+
+  <div class="collection-tiles" style="--tile-columns: {{ section.settings.columns }};">
+    {% for collection in collections %}
+      {% unless collection.handle == 'frontpage' %}
+        <a class="collection-tile" href="{{ collection.url }}">
+          {% if collection.featured_image %}
+            {{ collection.featured_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 540, 800, 1200', sizes: '(min-width: 990px) 33vw, 50vw', alt: collection.title }}
+          {% else %}
+            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {% endif %}
+          <span>{{ collection.title | escape }}</span>
+        </a>
+      {% endunless %}
+    {% else %}
+      <p class="empty-state">No collections are available yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": [
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Desktop columns",
+      "default": 3
+    }
+  ]
+}
+{% endschema %}

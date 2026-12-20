@@ -1,0 +1,124 @@
+{% liquid
+  assign card_image = card_product.featured_image
+  assign secondary_image = card_product.images[1]
+  assign card_image_alt = card_image.alt | default: card_product.title
+  assign secondary_image_alt = secondary_image.alt | default: card_product.title
+  assign card_variant = card_product.selected_or_first_available_variant
+  assign card_price = card_product.price
+  assign card_compare = card_product.compare_at_price
+  if card_price == 0 and card_variant.price > 0
+    assign card_price = card_variant.price
+    assign card_compare = card_variant.compare_at_price
+  endif
+  assign tags_down = card_product.tags | join: ',' | downcase
+  assign discount_pct = 0
+  if card_compare > card_price and card_compare > 0
+    assign diff = card_compare | minus: card_price
+    assign discount_pct = diff | times: 100 | divided_by: card_compare
+  endif
+%}
+<article class="product-card" data-product-handle="{{ card_product.handle | escape }}">
+  <div class="product-card__media">
+    <a class="product-card__image-link" href="{{ card_product.url }}" aria-label="{{ card_product.title | escape }}">
+      {% if card_image %}
+        {{ card_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '320, 480, 640, 800, 1000', sizes: '(min-width: 990px) 24vw, 48vw', class: 'product-card__image', alt: card_image_alt }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__image placeholder-svg' }}
+      {% endif %}
+      {% if secondary_image %}
+        {{ secondary_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '320, 480, 640, 800, 1000', sizes: '(min-width: 990px) 24vw, 48vw', class: 'product-card__image product-card__image--alternate', alt: secondary_image_alt }}
+      {% endif %}
+    </a>
+
+    {% unless card_product.available %}
+      <span class="product-card__badge">{{ 'products.product.sold_out' | t }}</span>
+    {% elsif discount_pct > 0 %}
+      <span class="product-card__badge product-card__badge--sale">Save {{ discount_pct }}%</span>
+    {% elsif tags_down contains 'limited' %}
+      <span class="product-card__badge product-card__badge--accent">Limited Edition</span>
+    {% elsif tags_down contains 'new' %}
+      <span class="product-card__badge">New Arrival</span>
+    {% elsif tags_down contains 'best-seller' or tags_down contains 'bestseller' %}
+      <span class="product-card__badge">Bestseller</span>
+    {% endunless %}
+
+    {% if settings.enable_wishlist %}
+      <button
+        class="product-card__wishlist"
+        type="button"
+        data-wishlist-toggle="{{ card_product.handle | escape }}"
+        data-wishlist-title="{{ card_product.title | escape }}"
+        data-wishlist-price="{{ card_price }}"
+        data-wishlist-url="{{ card_product.url }}"
+        data-wishlist-image="{% if card_image %}{{ card_image | image_url: width: 540 }}{% endif %}"
+        aria-pressed="false"
+        aria-label="{{ 'products.card.save_wishlist' | t }}"
+      >
+        {% render 'icon', name: 'heart' %}
+      </button>
+    {% endif %}
+
+    <button
+      class="product-card__quick-view"
+      type="button"
+      data-quick-view="{{ card_product.handle | escape }}"
+      data-product-url="{{ card_product.url }}"
+      aria-label="{{ 'products.card.quick_view' | t }} {{ card_product.title | escape }}"
+    >
+      {{ 'products.card.quick_view' | t }}
+    </button>
+  </div>
+
+  <div class="product-card__details">
+    {% if card_product.type != blank %}
+      <span class="product-card__type">{{ card_product.type | escape }}</span>
+    {% endif %}
+    <a class="product-card__title" href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+    {% render 'price', product: card_product %}
+
+    {% unless card_product.has_only_default_variant %}
+      {% for option in card_product.options_with_values %}
+        {% assign opt_down = option.name | downcase %}
+        {% if opt_down contains 'metal' or opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'finish' %}
+          <ul class="product-card__swatches" aria-label="{{ option.name | escape }}">
+            {% for value in option.values limit: 4 %}
+              {% assign val_down = value | downcase %}
+              {% assign swatch_hex = '#c9a66b' %}
+              {% if val_down contains 'rose' %}{% assign swatch_hex = '#d79c8c' %}
+              {% elsif val_down contains 'silver' or val_down contains 'white' or val_down contains 'platinum' %}{% assign swatch_hex = '#d8dadc' %}
+              {% elsif val_down contains 'pearl' or val_down contains 'ivory' %}{% assign swatch_hex = '#f3eee4' %}
+              {% elsif val_down contains 'emerald' %}{% assign swatch_hex = '#2f6d52' %}
+              {% elsif val_down contains 'sapphire' %}{% assign swatch_hex = '#2b4b7c' %}
+              {% elsif val_down contains 'ruby' %}{% assign swatch_hex = '#8b2635' %}
+              {% endif %}
+              <li class="product-card__swatch" style="--swatch-color: {{ swatch_hex }};" title="{{ value | escape }}">
+                <span class="visually-hidden">{{ value | escape }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endfor %}
+    {% endunless %}
+
+    <div class="product-card__actions">
+      {% if card_product.available and card_product.has_only_default_variant %}
+        {% form 'product', card_product, class: 'product-card__quick-add product-cart-form' %}
+          <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button class="text-button" type="submit">{{ 'products.card.quick_add' | t }}</button>
+        {% endform %}
+      {% elsif card_product.available %}
+        <button
+          class="text-button"
+          type="button"
+          data-quick-view="{{ card_product.handle | escape }}"
+          data-product-url="{{ card_product.url }}"
+        >
+          {{ 'products.card.view_options' | t }}
+        </button>
+      {% else %}
+        <a class="text-button" href="{{ card_product.url }}">{{ 'products.product.sold_out' | t }}</a>
+      {% endif %}
+    </div>
+  </div>
+</article>

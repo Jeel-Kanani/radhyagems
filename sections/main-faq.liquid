@@ -1,0 +1,43 @@
+<section class="faq-page page-width">
+  <header class="faq-page__intro">
+    <p class="eyebrow">A few helpful notes</p>
+    <h1>{{ page.title | default: 'Frequently asked questions' | escape }}</h1>
+    <p>Need a hand with something else? <a href="{{ routes.root_url }}pages/contact">Contact us</a>.</p>
+  </header>
+
+  <div class="faq-page__list">
+    {% for block in section.blocks %}
+      <details class="faq-item" {{ block.shopify_attributes }}>
+        <summary>{{ block.settings.question | escape }}</summary>
+        <div class="faq-item__answer rte">{{ block.settings.answer }}</div>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FAQ page",
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How can I choose the right piece?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Explore the product details for sizing and materials, or contact us and tell us what you are looking for.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ page",
+      "blocks": [
+        { "type": "question" },
+        { "type": "question" },
+        { "type": "question" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,84 @@
+<section class="section-block video-reel" data-reveal>
+  <div class="page-width">
+    <div class="section-heading section-heading--row">
+      <div>
+        {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+      </div>
+      {% if section.settings.link_label != blank %}
+        <a class="text-button" href="{{ section.settings.link_url | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
+      {% endif %}
+    </div>
+
+    <div class="video-reel__grid" data-stagger>
+      {% for block in section.blocks %}
+        {% assign reel_link = block.settings.link | default: routes.all_products_collection_url %}
+        {% assign poster_name = block.settings.poster_asset | strip %}
+        {% assign video_name = block.settings.video_asset | strip %}
+        <article class="video-reel__card" {{ block.shopify_attributes }}>
+          <a href="{{ reel_link }}" class="video-reel__media" aria-label="{{ block.settings.title | escape }}">
+            {% if video_name != blank %}
+              <video
+                class="video-reel__video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                {% if poster_name != blank %}poster="{{ poster_name | asset_url }}"{% endif %}
+              >
+                <source src="{{ video_name | asset_url }}" type="video/mp4">
+              </video>
+            {% elsif block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', class: 'video-reel__img', alt: block.settings.title }}
+            {% elsif poster_name != blank %}
+              <img class="video-reel__img" src="{{ poster_name | asset_url }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="900" height="1200">
+            {% endif %}
+            <div class="video-reel__caption">
+              {% if block.settings.tag != blank %}<span class="video-reel__tag">{{ block.settings.tag | escape }}</span>{% endif %}
+              <h3>{{ block.settings.title | escape }}</h3>
+              <span class="video-reel__cta">Shop story &rarr;</span>
+            </div>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Campaign video reels",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "In Motion" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Catch the light" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Explore all pieces" },
+    { "type": "url", "id": "link_url", "label": "Link URL" }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Story card",
+      "settings": [
+        { "type": "text", "id": "tag", "label": "Badge", "default": "Film" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Golden Hour Sculptures" },
+        { "type": "text", "id": "video_asset", "label": "MP4 asset filename", "info": "e.g. hero-motion-00.mp4" },
+        { "type": "text", "id": "poster_asset", "label": "Image / Poster asset filename", "default": "diamond-ring.jpg" },
+        { "type": "image_picker", "id": "image", "label": "Image override (if no video)" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Campaign video reels",
+      "blocks": [
+        { "type": "reel", "settings": { "tag": "Campaign Film", "title": "Golden Hour Sculptures", "video_asset": "hero-motion-00.mp4", "poster_asset": "hero-jewelry.jpg" } },
+        { "type": "reel", "settings": { "tag": "Bridal Atelier", "title": "Heritage Craftsmanship", "video_asset": "", "poster_asset": "bridal-heritage.jpg" } },
+        { "type": "reel", "settings": { "tag": "Layering Edit", "title": "Luminous Layering", "video_asset": "", "poster_asset": "everyday-luxury.jpg" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

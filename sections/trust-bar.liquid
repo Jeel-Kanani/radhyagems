@@ -1,0 +1,62 @@
+<section class="trust-bar" data-reveal>
+  <div class="trust-bar__grid page-width" style="--trust-cols: {{ section.blocks.size | at_least: 1 | at_most: 6 }};">
+    {% for block in section.blocks %}
+      <div class="trust-bar__item" {{ block.shopify_attributes }}>
+        {% if block.settings.icon != 'none' %}
+          <span class="trust-bar__icon" aria-hidden="true">
+            {% render 'icon', name: block.settings.icon %}
+          </span>
+        {% endif %}
+        <div class="trust-bar__copy">
+          <h3>{{ block.settings.heading | escape }}</h3>
+          {% if block.settings.text != blank %}
+            <p>{{ block.settings.text | escape }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "The RADHYA promise",
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Promise pillar",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "ruler", "label": "Sizing" },
+            { "value": "none", "label": "None" }
+          ],
+          "default": "sparkle"
+        },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Hallmarked Purity" },
+        { "type": "text", "id": "text", "label": "Subtext", "default": "Certified gold & ethically sourced stones" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "The RADHYA promise",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "shield", "heading": "Hallmarked Purity", "text": "Certified 18K & 22K gold quality" } },
+        { "type": "item", "settings": { "icon": "sparkle", "heading": "Certified Diamonds", "text": "Hand-selected stones with provenance" } },
+        { "type": "item", "settings": { "icon": "gift", "heading": "Keepsake Gift Box", "text": "Velvet box & satin pouch on every order" } },
+        { "type": "item", "settings": { "icon": "truck", "heading": "Insured Delivery", "text": "Tamper-proof tracked dispatch worldwide" } },
+        { "type": "item", "settings": { "icon": "ruler", "heading": "Bespoke Sizing", "text": "Complimentary guidance on fit & length" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

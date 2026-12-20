@@ -1,0 +1,87 @@
+{% assign featured_collection = section.settings.collection %}
+{% assign has_products = false %}
+{% if featured_collection != blank and featured_collection.products_count > 0 %}
+  {% assign has_products = true %}
+{% endif %}
+{% if featured_collection != blank or section.blocks.size > 0 %}
+  <section class="section-block page-width">
+    <div class="section-heading section-heading--row">
+      <div>
+        {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+        {% if section.settings.text != blank %}<div class="rte">{{ section.settings.text }}</div>{% endif %}
+      </div>
+      {% assign collection_link = featured_collection.url | default: routes.all_products_collection_url %}
+      <a class="text-button" href="{{ collection_link }}">{{ section.settings.link_label | escape }}</a>
+    </div>
+    <div class="product-grid product-grid--rail">
+      {% if has_products %}
+        {% for product in featured_collection.products limit: section.settings.products_to_show %}
+          {% render 'product-card', card_product: product %}
+        {% endfor %}
+      {% else %}
+        {% for block in section.blocks limit: section.settings.products_to_show %}
+          {% if block.type == 'demo_product' %}
+            {% assign demo_image = block.settings.image_asset | strip %}
+            {% assign demo_link = block.settings.link | default: collection_link %}
+            <article class="product-card" {{ block.shopify_attributes }}>
+              <div class="product-card__media">
+                <a class="product-card__image-link" href="{{ demo_link }}">
+                  {% if block.settings.image != blank %}
+                    {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 900', sizes: '(min-width: 990px) 25vw, 50vw', class: 'product-card__image', alt: block.settings.title }}
+                  {% elsif demo_image != blank %}
+                    <img class="product-card__image" src="{{ demo_image | asset_url }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="900" height="1125">
+                  {% else %}
+                    {{ 'product-1' | placeholder_svg_tag: 'product-card__image placeholder-svg' }}
+                  {% endif %}
+                </a>
+              </div>
+              <div class="product-card__details">
+                {% if block.settings.category != blank %}<span class="product-card__type">{{ block.settings.category | escape }}</span>{% endif %}
+                <a class="product-card__title" href="{{ demo_link }}">{{ block.settings.title | escape }}</a>
+                {% if block.settings.price != blank %}
+                  <div class="price"><span>{{ block.settings.price | times: 100 | money }}</span></div>
+                {% endif %}
+                <div class="product-card__actions">
+                  <a class="text-button" href="{{ demo_link }}">{{ 'products.card.view_options' | t }}</a>
+                </div>
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+{% elsif request.design_mode %}
+  <p class="empty-state page-width">{{ 'sections.featured_collection.choose_collection' | t }}</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Signature pieces" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The RADHYA edit" },
+    { "type": "richtext", "id": "text", "label": "Intro" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "min": 4, "max": 12, "step": 1, "label": "Products to show", "default": 8 },
+    { "type": "text", "id": "link_label", "label": "Collection link label", "default": "Shop all" }
+  ],
+  "blocks": [
+    {
+      "type": "demo_product",
+      "name": "Showcase card",
+      "settings": [
+        { "type": "text", "id": "category", "label": "Category", "default": "Jewellery" },
+        { "type": "text", "id": "title", "label": "Product name", "default": "Signature Piece" },
+        { "type": "number", "id": "price", "label": "Price in store currency", "default": 125 },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_asset", "label": "Fallback theme image filename" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Shown only when the selected Shopify collection has no products yet." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Featured collection" }]
+}
+{% endschema %}

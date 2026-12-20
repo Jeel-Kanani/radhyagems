@@ -1,0 +1,64 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "materials": {
+          "type": "details",
+          "settings": {
+            "heading": "Materials, Purity & Breakdown",
+            "content": "<p>Every Radhya Gems piece lists confirmed metal purity, weight, and stone specifications once verified. Contact our concierge for bespoke gold purity (14K, 18K, 22K) or custom gemstone requests.</p>"
+          }
+        },
+        "shipping": {
+          "type": "details",
+          "settings": {
+            "heading": "Shipping, Insurance & Exchange",
+            "content": "<p>Arrives in a protective Radhya Gems velvet keepsake box with a soft polishing pouch. Tracked domestic and international delivery options are calculated clearly at checkout.</p>"
+          }
+        },
+        "care": {
+          "type": "details",
+          "settings": {
+            "heading": "Jewellery Care",
+            "content": "<p>Store pieces individually away from humidity, perfume, and lotions. Wipe gently with a soft, dry microfiber cloth after wear to preserve lustre.</p>"
+          }
+        }
+      },
+      "block_order": ["materials", "shipping", "care"],
+      "settings": {
+        "show_vendor": false,
+        "show_sku": true,
+        "show_size_guide": true,
+        "enable_custom_engraving": true,
+        "show_trust_notes": true,
+        "show_dynamic_checkout": true,
+        "appointment_label": "Inquire about bespoke sizing",
+        "appointment_link": "/pages/contact"
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "Matching pieces you may like",
+        "products_to_show": 4
+      }
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "Recently viewed pieces"
+      }
+    }
+  },
+  "order": ["main", "recommendations", "recent"]
+}

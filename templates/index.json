@@ -1,0 +1,555 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "blocks": {
+        "video0": {
+          "type": "video",
+          "settings": {
+            "video_asset": "hero-motion-00.mp4",
+            "mobile_video_asset": "",
+            "poster_asset": "hero-jewelry.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "video0"
+      ],
+      "settings": {
+        "eyebrow": "THE ATELIER EDIT",
+        "heading": "Elegance in every detail",
+        "text": "<p>Heritage Indian artistry meets effortless global silhouettes — crafted to celebrate milestones and everyday rituals.</p>",
+        "button_label": "SHOP COLLECTION",
+        "button_link": "shopify://collections/all",
+        "secondary_button_label": "EXPLORE OUR STORY",
+        "secondary_button_link": "shopify://pages/about",
+        "height": 680,
+        "rotation_seconds": 8,
+        "overlay_opacity": 35,
+        "text_light": true
+      }
+    },
+    "trust": {
+      "type": "trust-bar",
+      "blocks": {
+        "trust1": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "heading": "Verified Craftsmanship",
+            "text": "Transparent material specs & purity details"
+          }
+        },
+        "trust2": {
+          "type": "item",
+          "settings": {
+            "icon": "sparkle",
+            "heading": "Curated Gemstones",
+            "text": "Diamonds, pearls & natural stones"
+          }
+        },
+        "trust3": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "heading": "Velvet Keepsake Box",
+            "text": "Signature gift presentation on every order"
+          }
+        },
+        "trust4": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "heading": "Insured Delivery",
+            "text": "Tracked domestic & global dispatch"
+          }
+        },
+        "trust5": {
+          "type": "item",
+          "settings": {
+            "icon": "ruler",
+            "heading": "Bespoke Sizing",
+            "text": "Ring, chain & wrist concierge support"
+          }
+        }
+      },
+      "block_order": [
+        "trust1",
+        "trust2",
+        "trust3",
+        "trust4",
+        "trust5"
+      ],
+      "settings": {}
+    },
+    "categories": {
+      "type": "collection-tiles",
+      "blocks": {
+        "tile1": {
+          "type": "tile",
+          "settings": {
+            "collection": "rings",
+            "image_asset": "ring-detail.jpg",
+            "title": "Rings",
+            "link": "shopify://collections/rings"
+          }
+        },
+        "tile2": {
+          "type": "tile",
+          "settings": {
+            "collection": "necklaces",
+            "image_asset": "necklace-detail.jpg",
+            "title": "Necklaces",
+            "link": "shopify://collections/necklaces"
+          }
+        },
+        "tile3": {
+          "type": "tile",
+          "settings": {
+            "collection": "earrings",
+            "image_asset": "gold-hoops.jpg",
+            "title": "Earrings",
+            "link": "shopify://collections/earrings"
+          }
+        },
+        "tile4": {
+          "type": "tile",
+          "settings": {
+            "collection": "bracelets",
+            "image_asset": "gold-chain.jpg",
+            "title": "Bracelets",
+            "link": "shopify://collections/bracelets"
+          }
+        },
+        "tile5": {
+          "type": "tile",
+          "settings": {
+            "collection": "pendants",
+            "image_asset": "gift-atelier.jpg",
+            "title": "Pendants",
+            "link": "shopify://collections/pendants"
+          }
+        }
+      },
+      "block_order": [
+        "tile1",
+        "tile2",
+        "tile3",
+        "tile4",
+        "tile5"
+      ],
+      "settings": {
+        "heading": "Shop by category",
+        "intro": "<p>From sculptural bands to fine chains, earrings, bracelets, and delicate pendants.</p>",
+        "columns": 5
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "blocks": {
+        "demo1": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Earrings",
+            "title": "Sculpted Gold Hoops",
+            "price": 148,
+            "image_asset": "gold-hoops.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "demo2": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Necklaces",
+            "title": "Everyday Chain",
+            "price": 185,
+            "image_asset": "necklace-detail.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "demo3": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Rings",
+            "title": "Lumière Solitaire Ring",
+            "price": 268,
+            "image_asset": "diamond-ring.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "demo4": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Bracelets",
+            "title": "Fine Chain Bracelet",
+            "price": 125,
+            "image_asset": "gold-chain.jpg",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "demo1",
+        "demo2",
+        "demo3",
+        "demo4"
+      ],
+      "settings": {
+        "eyebrow": "Most loved",
+        "heading": "Best sellers",
+        "text": "<p>Signature silhouettes treasured by our clients for effortless daily wear.</p>",
+        "collection": "best-sellers",
+        "products_to_show": 4,
+        "link_label": "Shop best sellers"
+      }
+    },
+    "new_arrivals": {
+      "type": "featured-collection",
+      "blocks": {
+        "new1": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Bridal",
+            "title": "Maharani Polki Choker",
+            "price": 495,
+            "image_asset": "bridal-heritage.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "new2": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Rings",
+            "title": "Contour Band Ring",
+            "price": 128,
+            "image_asset": "ring-detail.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "new3": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Necklaces",
+            "title": "The Layering Set",
+            "price": 275,
+            "image_asset": "everyday-luxury.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "new4": {
+          "type": "demo_product",
+          "settings": {
+            "category": "Pendants",
+            "title": "Petite Keepsake Pendant",
+            "price": 198,
+            "image_asset": "gift-atelier.jpg",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "new1",
+        "new2",
+        "new3",
+        "new4"
+      ],
+      "settings": {
+        "eyebrow": "Latest release",
+        "heading": "New arrivals",
+        "text": "<p>Fresh from our atelier — bridal heirlooms, solitaire bands, and layering essentials.</p>",
+        "collection": "new-arrivals",
+        "products_to_show": 4,
+        "link_label": "View new arrivals"
+      }
+    },
+    "occasions": {
+      "type": "occasion-showcase",
+      "blocks": {
+        "occ1": {
+          "type": "occasion",
+          "settings": {
+            "tag": "Wedding",
+            "title": "Wedding & Bridal",
+            "subtitle": "Heritage polki, kundan & statement chokers",
+            "collection": "necklaces",
+            "image_asset": "bridal-heritage.jpg",
+            "link": "shopify://collections/necklaces"
+          }
+        },
+        "occ2": {
+          "type": "occasion",
+          "settings": {
+            "tag": "Engagement",
+            "title": "Solitaires & Milestones",
+            "subtitle": "18K diamonds & architectural bands",
+            "collection": "rings",
+            "image_asset": "diamond-ring.jpg",
+            "link": "shopify://collections/rings"
+          }
+        },
+        "occ3": {
+          "type": "occasion",
+          "settings": {
+            "tag": "Everyday",
+            "title": "Everyday Fine",
+            "subtitle": "Lightweight chains, hoops & pearls",
+            "collection": "earrings",
+            "image_asset": "everyday-luxury.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "occ4": {
+          "type": "occasion",
+          "settings": {
+            "tag": "Gifting",
+            "title": "The Gift Atelier",
+            "subtitle": "Velvet keepsake boxes & personal notes",
+            "collection": "bracelets",
+            "image_asset": "gift-atelier.jpg",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "occ1",
+        "occ2",
+        "occ3",
+        "occ4"
+      ],
+      "settings": {
+        "eyebrow": "Shop by occasion",
+        "heading": "Jewellery for every chapter",
+        "intro": "<p>Whether celebrating a wedding, engagement, daily ritual, or milestone gift.</p>"
+      }
+    },
+    "featured_materials": {
+      "type": "curated-tabs",
+      "blocks": {
+        "mat1": {
+          "type": "tab",
+          "settings": {
+            "label": "Gold",
+            "collection": "all"
+          }
+        },
+        "mat2": {
+          "type": "tab",
+          "settings": {
+            "label": "Diamond",
+            "collection": "rings"
+          }
+        },
+        "mat3": {
+          "type": "tab",
+          "settings": {
+            "label": "Silver",
+            "collection": "earrings"
+          }
+        },
+        "mat4": {
+          "type": "tab",
+          "settings": {
+            "label": "Gemstone & Pearl",
+            "collection": "necklaces"
+          }
+        }
+      },
+      "block_order": [
+        "mat1",
+        "mat2",
+        "mat3",
+        "mat4"
+      ],
+      "settings": {
+        "eyebrow": "Featured Collections",
+        "heading": "Explore by metal & stone",
+        "products_to_show": 4
+      }
+    },
+    "atelier3d": {
+      "type": "atelier-3d-showcase",
+      "blocks": {
+        "p1": {
+          "type": "pillar",
+          "settings": {
+            "title": "Transparent Specifications",
+            "detail": "Clear purity, metal weight & stone details on every piece"
+          }
+        },
+        "p2": {
+          "type": "pillar",
+          "settings": {
+            "title": "Certified Gemstones",
+            "detail": "Hand-selected diamonds, pearls & natural stones"
+          }
+        },
+        "p3": {
+          "type": "pillar",
+          "settings": {
+            "title": "Custom Sizing & Engraving",
+            "detail": "Personalize fit, engraving notes & bespoke requests"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "eyebrow": "360° Interactive Atelier",
+        "heading": "Precision-cut radiance from every angle",
+        "text": "<p>Inspired by heritage Indian karigari and international high-jewellery architecture. Drag the 3D solitaire to inspect its form across yellow gold, rose gold, and platinum finishes.</p>",
+        "button_label": "Explore rings & solitaires",
+        "button_link": "shopify://collections/rings"
+      }
+    },
+    "reels": {
+      "type": "video-reel",
+      "blocks": {
+        "r1": {
+          "type": "reel",
+          "settings": {
+            "tag": "Campaign Film",
+            "title": "Golden Hour Sculptures",
+            "video_asset": "hero-motion-00.mp4",
+            "poster_asset": "hero-jewelry.jpg",
+            "link": "shopify://collections/all"
+          }
+        },
+        "r2": {
+          "type": "reel",
+          "settings": {
+            "tag": "Bridal Atelier",
+            "title": "Heritage Trousseau",
+            "video_asset": "",
+            "poster_asset": "bridal-heritage.jpg",
+            "link": "shopify://collections/necklaces"
+          }
+        },
+        "r3": {
+          "type": "reel",
+          "settings": {
+            "tag": "Layering Edit",
+            "title": "Luminous Layering",
+            "video_asset": "",
+            "poster_asset": "everyday-luxury.jpg",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "eyebrow": "In Motion",
+        "heading": "Crafted to catch the light",
+        "link_label": "View full edit",
+        "link_url": "shopify://collections/all"
+      }
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "image_asset": "gift-atelier.jpg",
+        "layout": "image-first",
+        "eyebrow": "Why Radhya Gems",
+        "heading": "A point of view, in every detail",
+        "text": "<p>RADHYA GEMS brings together traditional Indian craftsmanship and quiet international elegance — offering transparent pricing, thoughtful gift presentation, and personal concierge support across India and worldwide.</p>",
+        "button_label": "OUR STORY",
+        "button_link": "shopify://pages/about"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "quote1": {
+          "type": "quote",
+          "settings": {
+            "quote": "<p>The craftsmanship and finish feel extraordinary. My bridal choker and everyday chain arrived in the most thoughtful velvet keepsake box.</p>",
+            "name": "Ananya M. · Mumbai",
+            "piece": "Heritage Bridal & Layering Edit"
+          }
+        },
+        "quote2": {
+          "type": "quote",
+          "settings": {
+            "quote": "<p>Subtle, sculptural, and impossibly comfortable. I wear the Contour Band Ring and Sculpted Hoops every single day.</p>",
+            "name": "Meera K. · London",
+            "piece": "Contour Band & Gold Hoops"
+          }
+        },
+        "quote3": {
+          "type": "quote",
+          "settings": {
+            "quote": "<p>The WhatsApp sizing concierge helped me pick the exact chain length for an anniversary gift. Seamless from browsing to unboxing.</p>",
+            "name": "Rohan S. · Bengaluru",
+            "piece": "18K Solitaire & Gift Atelier"
+          }
+        }
+      },
+      "block_order": [
+        "quote1",
+        "quote2",
+        "quote3"
+      ],
+      "settings": {
+        "eyebrow": "Customer Reviews",
+        "heading": "Treasured across milestones"
+      }
+    },
+    "social": {
+      "type": "social-gallery",
+      "blocks": {
+        "s1": { "type": "photo", "settings": { "image_asset": "bridal-heritage.jpg", "caption": "Bridal Choker" } },
+        "s2": { "type": "photo", "settings": { "image_asset": "diamond-ring.jpg", "caption": "18K Solitaire" } },
+        "s3": { "type": "photo", "settings": { "image_asset": "everyday-luxury.jpg", "caption": "Layering Edit" } },
+        "s4": { "type": "photo", "settings": { "image_asset": "gold-hoops.jpg", "caption": "Sculpted Hoops" } },
+        "s5": { "type": "photo", "settings": { "image_asset": "gift-atelier.jpg", "caption": "Gift Atelier" } },
+        "s6": { "type": "photo", "settings": { "image_asset": "necklace-detail.jpg", "caption": "Everyday Chain" } }
+      },
+      "block_order": ["s1", "s2", "s3", "s4", "s5", "s6"],
+      "settings": {
+        "eyebrow": "Instagram & Community",
+        "heading": "Worn by you · @radhyagems",
+        "handle_label": "Follow @radhyagems"
+      }
+    },
+    "consultation": {
+      "type": "call-to-action",
+      "settings": {
+        "eyebrow": "Bespoke & Concierge",
+        "heading": "Custom sizing, gifting & styling guidance",
+        "text": "<p>Need help choosing a diamond solitaire, verifying delivery timelines, or requesting a bespoke engraving? Reach our concierge team directly.</p>",
+        "button_label": "CONTACT CONCIERGE",
+        "button_link": "shopify://pages/contact"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "trust",
+    "categories",
+    "bestsellers",
+    "new_arrivals",
+    "occasions",
+    "featured_materials",
+    "atelier3d",
+    "reels",
+    "story",
+    "testimonials",
+    "social",
+    "consultation"
+  ]
+}

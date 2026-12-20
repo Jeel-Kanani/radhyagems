@@ -1,0 +1,68 @@
+<dialog class="size-guide-modal virtual-tryon-modal" id="VirtualTryOnModal" aria-labelledby="VirtualTryOnTitle"
+  data-tryon-img-hand="{{ 'tryon-hand.jpg' | asset_url }}"
+  data-tryon-img-neck="{{ 'tryon-neck.jpg' | asset_url }}"
+  data-tryon-img-ear="{{ 'tryon-ear.jpg' | asset_url }}"
+>
+  <div class="size-guide-modal__panel">
+    <div class="size-guide-modal__header">
+      <div>
+        <p class="eyebrow">Atelier Studio Preview</p>
+        <h2 id="VirtualTryOnTitle">Virtual Try-On Studio</h2>
+      </div>
+      <button class="icon-button" type="button" data-close-tryon aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', name: 'close' %}
+      </button>
+    </div>
+
+    <div class="tryon-layout">
+      <div class="tryon-stage" data-tryon-stage>
+        <video class="tryon-camera-feed" data-tryon-video autoplay playsinline muted hidden></video>
+        <canvas class="tryon-canvas" data-tryon-canvas width="640" height="640" aria-label="Interactive jewellery try-on preview"></canvas>
+        <div class="tryon-stage__hint">Drag piece to position · Adjust size &amp; angle on the right</div>
+      </div>
+
+      <div class="tryon-controls">
+        <p class="tryon-piece-name" data-tryon-piece-name>Selected Piece</p>
+
+        <div class="tryon-control-group">
+          <span class="eyebrow">1. Studio Model, Camera or Photo</span>
+          <div class="tryon-presets">
+            <button type="button" class="option-pill is-selected" data-tryon-bg="hand">Hand (Rings)</button>
+            <button type="button" class="option-pill" data-tryon-bg="neck">Neckline (Chains)</button>
+            <button type="button" class="option-pill" data-tryon-bg="ear">Portrait (Earrings)</button>
+          </div>
+          <div class="tryon-source-actions">
+            <button type="button" class="button button--outline" data-tryon-camera-btn>Use Live Camera</button>
+            <label class="button button--outline tryon-upload-btn">
+              <span>Upload Photo</span>
+              <input type="file" accept="image/*" class="visually-hidden" data-tryon-upload>
+            </label>
+          </div>
+          <p class="form-status" data-tryon-camera-status role="status"></p>
+        </div>
+
+        <div class="tryon-control-group">
+          <label for="TryOnScale">2. Piece Size</label>
+          <input id="TryOnScale" type="range" min="35" max="175" value="88" data-tryon-scale>
+        </div>
+
+        <div class="tryon-control-group">
+          <label for="TryOnRotate">3. Tilt / Angle</label>
+          <input id="TryOnRotate" type="range" min="-45" max="45" value="0" data-tryon-rotate>
+        </div>
+
+        <div class="tryon-control-group">
+          <label class="product-gift-checkbox">
+            <input type="checkbox" checked data-tryon-remove-bg>
+            <span>Auto-blend studio background</span>
+          </label>
+        </div>
+
+        <div class="tryon-footer-actions">
+          <button type="button" class="button button--outline" data-tryon-reset>Reset</button>
+          <button type="button" class="button button--primary" data-tryon-download>Save Look</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

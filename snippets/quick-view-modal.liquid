@@ -1,0 +1,10 @@
+<dialog class="quick-view-modal" id="QuickViewModal" aria-labelledby="QuickViewTitle">
+  <div class="quick-view-modal__panel">
+    <button class="icon-button quick-view-modal__close" type="button" data-close-quick-view aria-label="{{ 'accessibility.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+    <div class="quick-view-modal__body" data-quick-view-body>
+      <p class="quick-view-modal__loading">Loading piece details...</p>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,47 @@
+{% paginate search.results by 16 %}
+  <section class="search-page page-width">
+    <p class="eyebrow">Discover</p>
+    <h1>{{ 'general.search' | t }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-page__form">
+      <label class="visually-hidden" for="SearchPageInput">{{ 'general.search_placeholder' | t }}</label>
+      <input id="SearchPageInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search_placeholder' | t }}">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="button button--primary" type="submit">{{ 'general.search' | t }}</button>
+    </form>
+
+    {% if search.performed %}
+      <p class="search-page__count">{{ 'general.search_results.results_count' | t: count: search.results_count, terms: search.terms }}</p>
+      <div class="product-grid">
+        {% for item in search.results %}
+          {% if item.object_type == 'product' %}
+            {% render 'product-card', card_product: item %}
+          {% else %}
+            <article class="search-result">
+              <p class="eyebrow">{{ item.object_type | capitalize }}</p>
+              <h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
+              <p>{{ item.content | strip_html | truncatewords: 28 }}</p>
+              <a class="text-button" href="{{ item.url }}">Read more</a>
+            </article>
+          {% endif %}
+        {% else %}
+          <p class="empty-state">{{ 'general.search_results.no_results' | t }}</p>
+        {% endfor %}
+      </div>
+
+      {% if paginate.pages > 1 %}
+        <nav class="pagination" aria-label="{{ 'general.pagination.label' | t }}">
+          {% if paginate.previous %}<a href="{{ paginate.previous.url }}" rel="prev">{{ 'general.pagination.previous' | t }}</a>{% endif %}
+          <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+          {% if paginate.next %}<a href="{{ paginate.next.url }}" rel="next">{{ 'general.pagination.next' | t }}</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endpaginate %}
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": []
+}
+{% endschema %}

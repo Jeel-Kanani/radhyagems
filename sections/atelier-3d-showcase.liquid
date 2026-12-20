@@ -1,0 +1,73 @@
+<section class="section-block atelier-3d" data-reveal>
+  <div class="atelier-3d__wrap page-width">
+    <div class="atelier-3d__stage-col">
+      <div class="atelier-3d__canvas-frame" data-3d-stage>
+        <div class="atelier-3d__ambient" aria-hidden="true"></div>
+        <canvas class="atelier-3d__canvas" data-3d-canvas aria-label="Interactive 3D rotating diamond solitaire and 18k gold ring"></canvas>
+        <div class="atelier-3d__hud">
+          <span class="atelier-3d__badge">Interactive 3D Atelier · Drag to Rotate</span>
+          <div class="atelier-3d__presets" role="group" aria-label="3D finish presets">
+            <button type="button" class="atelier-3d__preset is-active" data-3d-preset="gold">18K Yellow Gold</button>
+            <button type="button" class="atelier-3d__preset" data-3d-preset="rose">Rose Gold</button>
+            <button type="button" class="atelier-3d__preset" data-3d-preset="platinum">Platinum &amp; Emerald</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="atelier-3d__content" data-reveal>
+      {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      <h2>{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<div class="rte">{{ section.settings.text }}</div>{% endif %}
+
+      <ul class="atelier-3d__pillars">
+        {% for block in section.blocks %}
+          <li {{ block.shopify_attributes }}>
+            <strong>{{ block.settings.title | escape }}</strong>
+            <span>{{ block.settings.detail | escape }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if section.settings.button_label != blank %}
+        <a class="button button--primary" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          {{ section.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "3D Atelier showcase",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "360° Craftsmanship" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Precision-cut radiance from every angle" },
+    { "type": "richtext", "id": "text", "label": "Description", "default": "<p>Inspired by heritage Indian karigari and international high-jewellery architecture, every prong, gallery, and facet is balanced to maximize light return. Drag the 3D solitaire to inspect the form.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Explore solitaire rings" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "pillar",
+      "name": "Craft pillar",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "BIS Hallmarked Gold" },
+        { "type": "text", "id": "detail", "label": "Detail", "default": "Tested 18K & 22K purity with certified provenance" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "3D Atelier showcase",
+      "blocks": [
+        { "type": "pillar", "settings": { "title": "BIS Hallmarked Gold", "detail": "Tested 18K & 22K purity with certified provenance" } },
+        { "type": "pillar", "settings": { "title": "Certified Gemstones", "detail": "Hand-selected diamonds & luminous freshwater pearls" } },
+        { "type": "pillar", "settings": { "title": "Comfort-Fit Architecture", "detail": "Sculpted interior bands built for effortless daily wear" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,45 @@
+{% paginate blog.articles by 9 %}
+  <section class="section-block page-width blog-page">
+    <header class="collection-heading">
+      <p class="eyebrow">The RADHYA Journal</p>
+      <h1>{{ blog.title | escape }}</h1>
+    </header>
+
+    {% if blog.articles_count > 0 %}
+      <div class="article-grid">
+        {% for article in blog.articles %}
+          <article class="article-card">
+            <a href="{{ article.url }}" class="article-card__image">
+              {% if article.image %}
+                {{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 33vw, 100vw', alt: article.image.alt | default: article.title }}
+              {% else %}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              {% endif %}
+            </a>
+            <p class="eyebrow">{{ article.published_at | date: format: 'abbreviated_date' }}</p>
+            <h2><a href="{{ article.url }}">{{ article.title | escape }}</a></h2>
+            <p>{{ article.excerpt_or_content | strip_html | truncate: 150 }}</p>
+            <a class="text-button" href="{{ article.url }}">{{ 'blogs.general.read_more' | t }}</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">{{ 'blogs.general.no_articles' | t }}</p>
+    {% endif %}
+
+    {% if paginate.pages > 1 %}
+      <nav class="pagination" aria-label="{{ 'general.pagination.label' | t }}">
+        {% if paginate.previous %}<a href="{{ paginate.previous.url }}" rel="prev">{{ 'general.pagination.previous' | t }}</a>{% endif %}
+        <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+        {% if paginate.next %}<a href="{{ paginate.next.url }}" rel="next">{{ 'general.pagination.next' | t }}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endpaginate %}
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "settings": []
+}
+{% endschema %}

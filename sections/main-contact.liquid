@@ -1,0 +1,105 @@
+<section class="contact-page page-width">
+  <header class="contact-page__intro">
+    <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h1>{{ page.title | default: 'Contact us' | escape }}</h1>
+    <p>{{ section.settings.intro | escape }}</p>
+  </header>
+
+  <div class="contact-page__layout">
+    <div class="contact-page__details">
+      <div class="contact-page__detail">
+        <h2>Concierge &amp; Appointments</h2>
+        <p>{{ section.settings.concierge_note | escape }}</p>
+      </div>
+      {% if section.settings.store_address != blank %}
+        <div class="contact-page__detail">
+          <h2>Boutique Address</h2>
+          <p>{{ shop.name | escape }}</p>
+          <p>{{ section.settings.store_address | escape }}</p>
+        </div>
+      {% endif %}
+      {% if section.settings.store_phone != blank %}
+        <div class="contact-page__detail">
+          <h2>Call us</h2>
+          <a href="tel:{{ section.settings.store_phone | remove: ' ' | escape }}">{{ section.settings.store_phone | escape }}</a>
+        </div>
+      {% endif %}
+      <div class="contact-page__detail">
+        <h2>Email us</h2>
+        {% assign display_email = section.settings.store_email | default: shop.email %}
+        {% if display_email != blank %}
+          <a href="mailto:{{ display_email | escape }}">{{ display_email | escape }}</a>
+        {% else %}
+          <p>Reach us using the inquiry form and our team will reply promptly.</p>
+        {% endif %}
+      </div>
+      {% if section.settings.business_hours != blank %}
+        <div class="contact-page__detail">
+          <h2>Boutique Hours</h2>
+          <p>{{ section.settings.business_hours | escape }}</p>
+        </div>
+      {% endif %}
+      {% if settings.whatsapp_number != blank %}
+        <div class="contact-page__detail">
+          <h2>WhatsApp Concierge</h2>
+          <p>Chat directly with a jewellery specialist for sizing, gift wrapping, or custom requests.</p>
+          <a class="button button--outline" href="https://wa.me/{{ settings.whatsapp_number | replace: '+', '' | replace: ' ', '' | escape }}" target="_blank" rel="noopener noreferrer">
+            Message on WhatsApp
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% form 'contact', id: 'ContactForm', class: 'contact-page__form' %}
+      <div class="contact-page__form-heading">
+        <h2>Send us a message</h2>
+        <p>Share your inquiry regarding sizing, styling, gifting, or an existing order.</p>
+      </div>
+      {% if form.posted_successfully? %}
+        <p class="form-status--success" role="status">Thank you for reaching out to {{ shop.name | escape }}. Our concierge team will respond shortly.</p>
+      {% endif %}
+      {% if form.errors %}
+        <div class="form-status" role="alert">{{ form.errors | default_errors }}</div>
+      {% endif %}
+
+      <div class="contact-page__form-grid">
+        <label for="ContactName-{{ section.id }}">
+          Full name *
+          <input id="ContactName-{{ section.id }}" type="text" name="contact[name]" value="{{ form.name | escape }}" autocomplete="name" required>
+        </label>
+        <label for="ContactEmail-{{ section.id }}">
+          Email address *
+          <input id="ContactEmail-{{ section.id }}" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" autocorrect="off" autocapitalize="off" required>
+        </label>
+        <label for="ContactPhone-{{ section.id }}">
+          Phone number
+          <input id="ContactPhone-{{ section.id }}" type="tel" name="contact[phone]" value="{{ form.phone | escape }}" autocomplete="tel">
+        </label>
+        <label for="ContactSubject-{{ section.id }}">
+          Subject
+          <input id="ContactSubject-{{ section.id }}" type="text" name="contact[subject]" value="{{ form.subject | escape }}" placeholder="Sizing, gift order, bespoke request">
+        </label>
+        <label class="contact-page__message" for="ContactMessage-{{ section.id }}">
+          Your message *
+          <textarea id="ContactMessage-{{ section.id }}" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea>
+        </label>
+      </div>
+      <button class="button button--primary" type="submit">Send message</button>
+    {% endform %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Client concierge" },
+    { "type": "text", "id": "intro", "label": "Intro", "default": "Questions about a piece, ring sizing, or a custom gift? Send us a note and our team will be glad to help." },
+    { "type": "text", "id": "concierge_note", "label": "Concierge note", "default": "Available for styling advice, sizing guidance, and order assistance." },
+    { "type": "text", "id": "store_address", "label": "Store address", "default": "By appointment · Update with your boutique address in Theme Editor" },
+    { "type": "text", "id": "store_phone", "label": "Phone number", "info": "Enter your store phone number in Theme Editor." },
+    { "type": "text", "id": "store_email", "label": "Customer care email", "info": "Defaults to Shopify store email if left blank." },
+    { "type": "text", "id": "business_hours", "label": "Business hours", "default": "Monday – Saturday, 10:00 AM – 7:00 PM" }
+  ]
+}
+{% endschema %}

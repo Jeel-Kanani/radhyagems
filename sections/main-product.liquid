@@ -1,0 +1,389 @@
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign primary_collection = product.collections.first
+  assign media_count = product.media.size
+  assign discount_pct = 0
+  if current_variant.compare_at_price > current_variant.price and current_variant.compare_at_price > 0
+    assign diff = current_variant.compare_at_price | minus: current_variant.price
+    assign discount_pct = diff | times: 100 | divided_by: current_variant.compare_at_price
+  endif
+%}
+<div class="product-breadcrumb page-width" aria-label="Breadcrumb">
+  <a href="{{ routes.root_url }}">{{ 'accessibility.home' | t }}</a>
+  <span aria-hidden="true">/</span>
+  {% if primary_collection %}
+    <a href="{{ primary_collection.url }}">{{ primary_collection.title | escape }}</a>
+    <span aria-hidden="true">/</span>
+  {% else %}
+    <a href="{{ routes.all_products_collection_url }}">Jewellery</a>
+    <span aria-hidden="true">/</span>
+  {% endif %}
+  <span aria-current="page">{{ product.title | escape }}</span>
+</div>
+
+<section
+  class="product-page page-width"
+  data-product-root
+  data-recent-handle="{{ product.handle | escape }}"
+  data-recent-title="{{ product.title | escape }}"
+  data-recent-price="{{ current_variant.price }}"
+  data-recent-url="{{ product.url }}"
+  data-recent-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 540 }}{% endif %}"
+>
+  <div class="product-gallery-wrap" data-product-gallery>
+    <div class="product-gallery__stage">
+      {% if media_count > 0 %}
+        {% for media in product.media %}
+          {% assign is_initial = false %}
+          {% if current_variant.featured_media and current_variant.featured_media.id == media.id %}
+            {% assign is_initial = true %}
+          {% elsif current_variant.featured_media == blank and forloop.first %}
+            {% assign is_initial = true %}
+          {% endif %}
+          <div class="product-gallery__slide{% if is_initial %} is-active{% endif %}" data-media-slide data-media-id="{{ media.id }}" {% unless is_initial %}hidden{% endunless %}>
+            {% case media.media_type %}
+              {% when 'image' %}
+                {% assign media_alt = media.alt | default: product.title %}
+                {{ media | image_url: width: 1200 | image_tag: loading: 'eager', widths: '480, 720, 960, 1200', sizes: '(min-width: 990px) 500px, 92vw', alt: media_alt }}
+                <button
+                  type="button"
+                  class="product-gallery__zoom-btn"
+                  data-zoom-src="{{ media | image_url: width: 2200 }}"
+                  data-zoom-alt="{{ media_alt | escape }}"
+                  aria-label="{{ 'accessibility.zoom_image' | t }}"
+                >
+                  {% render 'icon', name: 'zoom' %}
+                </button>
+              {% when 'video' %}
+                {{ media | video_tag: controls: true, image_size: '1200x' }}
+              {% when 'external_video' %}
+                {{ media | external_video_tag }}
+              {% when 'model' %}
+                {{ media | model_viewer_tag }}
+            {% endcase %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="product-gallery__slide is-active" data-media-slide>
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if media_count > 1 %}
+      <div class="product-gallery__thumbs" role="list" aria-label="{{ 'products.product.media_gallery' | t }}">
+        {% for media in product.media %}
+          {% assign is_initial = false %}
+          {% if current_variant.featured_media and current_variant.featured_media.id == media.id %}
+            {% assign is_initial = true %}
+          {% elsif current_variant.featured_media == blank and forloop.first %}
+            {% assign is_initial = true %}
+          {% endif %}
+          <button
+            type="button"
+            class="product-gallery__thumb{% if is_initial %} is-active{% endif %}"
+            data-media-thumb="{{ media.id }}"
+            aria-label="View image {{ forloop.index }} of {{ media_count }}"
+            aria-pressed="{% if is_initial %}true{% else %}false{% endif %}"
+          >
+            {{ media.preview_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: media.alt | default: product.title }}
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="product-info">
+    <div class="product-info__top-meta">
+      {% if section.settings.show_vendor and product.vendor != blank %}
+        <p class="eyebrow">{{ product.vendor | escape }}</p>
+      {% elsif product.type != blank %}
+        <p class="eyebrow">{{ product.type | escape }}</p>
+      {% endif %}
+      {% if settings.enable_virtual_tryon %}
+        <button
+          type="button"
+          class="text-button product-tryon-trigger"
+          data-open-tryon
+          data-tryon-title="{{ product.title | escape }}"
+          data-tryon-type="{{ product.type | downcase | escape }}"
+          data-tryon-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 900 }}{% endif %}"
+        >
+          {% render 'icon', name: 'camera' %}
+          <span>{{ 'products.product.virtual_tryon' | t }}</span>
+        </button>
+      {% endif %}
+    </div>
+
+    <h1>{{ product.title | escape }}</h1>
+
+    <div class="product-info__price" data-product-price aria-live="polite">
+      <span>{{ current_variant.price | money }}</span>
+      {% if current_variant.compare_at_price > current_variant.price %}
+        <s>{{ current_variant.compare_at_price | money }}</s>
+        {% if discount_pct > 0 %}
+          <span class="product-discount-badge">Save {{ discount_pct }}%</span>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <p class="product-tax-emi">
+      Inclusive of luxury keepsake packaging · Taxes/GST &amp; EMI options shown at checkout
+    </p>
+
+    <p class="product-availability{% unless current_variant.available %} is-out{% endunless %}" data-product-availability>
+      {% if current_variant.available %}
+        {{ 'products.product.in_stock' | t }}
+      {% else %}
+        {{ 'products.product.out_of_stock' | t }}
+      {% endif %}
+    </p>
+
+    {% if section.settings.show_sku %}
+      <p class="product-sku" data-product-sku {% if current_variant.sku == blank %}hidden{% endif %}>
+        {{ 'products.product.sku' | t }}: <span>{{ current_variant.sku | escape }}</span>
+      </p>
+    {% endif %}
+
+    {% form 'product', product, class: 'product-form product-cart-form' %}
+      {% unless product.has_only_default_variant %}
+        <div class="product-options">
+          {% for option in product.options_with_values %}
+            {% assign option_idx = forloop.index0 %}
+            {% assign opt_down = option.name | downcase %}
+            {% assign is_swatch = false %}
+            {% if opt_down contains 'metal' or opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'finish' or opt_down contains 'tone' %}
+              {% assign is_swatch = true %}
+            {% endif %}
+            {% assign is_size_option = false %}
+            {% if opt_down contains 'size' or opt_down contains 'length' or opt_down contains 'ring' %}
+              {% assign is_size_option = true %}
+            {% endif %}
+
+            <fieldset class="product-option-group" data-option-index="{{ option_idx }}">
+              <div class="product-option-group__header">
+                <legend>
+                  {{ option.name | escape }}:
+                  <strong data-option-selected-label>{{ option.selected_value | escape }}</strong>
+                </legend>
+                {% if is_size_option and section.settings.show_size_guide %}
+                  <button type="button" class="text-button product-size-guide-btn" data-open-size-guide>
+                    {% render 'icon', name: 'ruler' %}
+                    <span>{{ 'products.product.size_guide' | t }}</span>
+                  </button>
+                {% endif %}
+              </div>
+
+              {% if option.values.size <= 30 %}
+                <div class="product-option-pills{% if is_swatch %} product-option-pills--swatches{% endif %}">
+                  {% for value in option.values %}
+                    {% assign val_down = value | downcase %}
+                    {% assign swatch_hex = '#c9a66b' %}
+                    {% if val_down contains 'rose' or val_down contains 'pink' %}{% assign swatch_hex = '#d79c8c' %}
+                    {% elsif val_down contains 'silver' or val_down contains 'white' or val_down contains 'platinum' or val_down contains 'rhodium' %}{% assign swatch_hex = '#d8dadc' %}
+                    {% elsif val_down contains 'pearl' or val_down contains 'ivory' %}{% assign swatch_hex = '#f3eee4' %}
+                    {% elsif val_down contains 'emerald' or val_down contains 'green' %}{% assign swatch_hex = '#2f6d52' %}
+                    {% elsif val_down contains 'sapphire' or val_down contains 'blue' %}{% assign swatch_hex = '#2b4b7c' %}
+                    {% elsif val_down contains 'ruby' or val_down contains 'red' or val_down contains 'maroon' %}{% assign swatch_hex = '#8b2635' %}
+                    {% elsif val_down contains 'black' or val_down contains 'onyx' or val_down contains 'oxid' %}{% assign swatch_hex = '#2c2927' %}
+                    {% elsif val_down contains 'copper' or val_down contains 'bronze' or val_down contains 'champagne' %}{% assign swatch_hex = '#b88655' %}
+                    {% endif %}
+                    <button
+                      type="button"
+                      class="option-pill{% if is_swatch %} option-pill--swatch{% endif %}{% if option.selected_value == value %} is-selected{% endif %}"
+                      data-option-pill
+                      data-option-index="{{ option_idx }}"
+                      data-option-value="{{ value | escape }}"
+                      aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                      {% if is_swatch %}style="--swatch-color: {{ swatch_hex }};"{% endif %}
+                    >
+                      {% if is_swatch %}<span class="option-pill__dot" aria-hidden="true"></span>{% endif %}
+                      <span>{{ value | escape }}</span>
+                    </button>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <select
+                class="product-option-select{% if option.values.size <= 30 %} visually-hidden{% endif %}"
+                name="options[{{ option.name | escape }}]"
+                data-product-option
+                data-option-index="{{ option_idx }}"
+                aria-label="{{ option.name | escape }}"
+              >
+                {% for value in option.values %}
+                  <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>{{ value | escape }}</option>
+                {% endfor %}
+              </select>
+            </fieldset>
+          {% endfor %}
+        </div>
+      {% endunless %}
+
+      <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+      {% if section.settings.enable_custom_engraving %}
+        <details class="product-custom-note">
+          <summary>Add custom engraving, sizing request, or gift message (optional)</summary>
+          <div class="product-custom-note__fields">
+            <label for="CustomEngraving-{{ section.id }}">
+              <span>Engraving / Sizing Note</span>
+              <input id="CustomEngraving-{{ section.id }}" type="text" name="properties[Custom Note]" placeholder="e.g., Initials R & K, or custom 17 in length">
+            </label>
+            <label class="product-gift-checkbox">
+              <input type="checkbox" name="properties[Complimentary Gift Wrap]" value="Yes">
+              <span>Include complimentary velvet gift wrap &amp; blank card</span>
+            </label>
+          </div>
+        </details>
+      {% endif %}
+
+      <div class="product-form__purchase-row">
+        <div class="product-form__quantity">
+          <label class="visually-hidden" for="ProductQuantity-{{ section.id }}">{{ 'products.product.quantity' | t }}</label>
+          <div class="quantity-stepper" data-product-qty-stepper>
+            <button type="button" class="quantity-stepper__btn" data-qty-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}">{% render 'icon', name: 'minus' %}</button>
+            <input id="ProductQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
+            <button type="button" class="quantity-stepper__btn" data-qty-step="1" aria-label="{{ 'accessibility.increase_quantity' | t }}">{% render 'icon', name: 'plus' %}</button>
+          </div>
+        </div>
+
+        <button class="button button--primary product-form__submit" type="submit" data-add-button {% unless current_variant.available %}disabled{% endunless %}>
+          {% if current_variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}
+        </button>
+
+        {% if settings.enable_wishlist %}
+          <button
+            type="button"
+            class="button button--outline product-form__wishlist-btn"
+            data-wishlist-toggle="{{ product.handle | escape }}"
+            data-wishlist-title="{{ product.title | escape }}"
+            data-wishlist-price="{{ current_variant.price }}"
+            data-wishlist-url="{{ product.url }}"
+            data-wishlist-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 540 }}{% endif %}"
+            aria-pressed="false"
+            aria-label="{{ 'products.card.save_wishlist' | t }}"
+          >
+            {% render 'icon', name: 'heart' %}
+          </button>
+        {% endif %}
+      </div>
+
+      <p class="form-status" data-product-status role="status"></p>
+      {% if section.settings.show_dynamic_checkout %}{{ form | payment_button }}{% endif %}
+    {% endform %}
+
+    {% if settings.whatsapp_number != blank %}
+      <a
+        class="button button--outline button--full product-whatsapp-btn"
+        href="https://wa.me/{{ settings.whatsapp_number | replace: '+', '' | replace: ' ', '' | escape }}?text={{ 'Hello Radhya Gems, I would like details on: ' | append: product.title | append: ' (' | append: shop.url | append: product.url | append: ')' | url_encode }}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {% render 'icon', name: 'whatsapp' %}
+        <span>Ask our Concierge on WhatsApp</span>
+      </a>
+    {% elsif section.settings.appointment_label != blank and section.settings.appointment_link != blank %}
+      <a class="button button--outline button--full product-appointment-btn" href="{{ section.settings.appointment_link }}">{{ section.settings.appointment_label | escape }}</a>
+    {% endif %}
+
+    {% if section.settings.show_trust_notes %}
+      <ul class="product-trust-list">
+        <li>{% render 'icon', name: 'gift' %}<span>Signature velvet keepsake box &amp; polishing pouch</span></li>
+        <li>{% render 'icon', name: 'shield' %}<span>Transparent specifications &amp; insured packaging</span></li>
+        <li>{% render 'icon', name: 'truck' %}<span>UPI, Cards, Net Banking &amp; International checkout</span></li>
+      </ul>
+    {% endif %}
+
+    {% if product.description != blank %}
+      <div class="product-info__description rte">{{ product.description }}</div>
+    {% endif %}
+
+    <div class="product-accordions">
+      {% render 'product-specifications', product: product, current_variant: current_variant %}
+
+      {% for block in section.blocks %}
+        <details class="product-accordion" {{ block.shopify_attributes }}>
+          <summary>
+            <span>{{ block.settings.heading | escape }}</span>
+            <span class="product-accordion__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="rte">{{ block.settings.content }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="product-sticky-bar" data-product-sticky>
+    <div class="product-sticky-bar__info">
+      <span class="product-sticky-bar__title">{{ product.title | escape }}</span>
+      <small class="product-sticky-bar__variant" data-sticky-variant>
+        {% unless product.has_only_default_variant %}{{ current_variant.title | escape }}{% endunless %}
+      </small>
+    </div>
+    <div class="product-sticky-bar__actions">
+      <strong data-sticky-price>{{ current_variant.price | money }}</strong>
+      <button class="button button--primary" type="button" data-sticky-add {% unless current_variant.available %}disabled{% endunless %}>
+        {% if current_variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}
+      </button>
+    </div>
+  </div>
+
+  <script type="application/json" data-product-variants>
+    [
+      {% for variant in product.variants %}
+        {
+          "id": {{ variant.id }},
+          "title": {{ variant.title | json }},
+          "options": {{ variant.options | json }},
+          "price": {{ variant.price }},
+          "compare_at_price": {{ variant.compare_at_price | default: 0 }},
+          "available": {{ variant.available | json }},
+          "sku": {{ variant.sku | json }},
+          "featured_media_id": {{ variant.featured_media.id | default: 'null' }},
+          "featured_image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1200 | json }}{% else %}null{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  </script>
+</section>
+
+<dialog class="zoom-modal" id="ProductZoomModal" aria-label="{{ 'accessibility.zoom_image' | t }}">
+  <div class="zoom-modal__panel">
+    <button class="icon-button zoom-modal__close" type="button" data-close-zoom aria-label="{{ 'accessibility.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+    <div class="zoom-modal__media" data-zoom-container></div>
+  </div>
+</dialog>
+
+{% if section.settings.show_size_guide %}
+  {% render 'size-guide-modal' %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Main product",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
+    { "type": "checkbox", "id": "show_sku", "label": "Show SKU", "default": true },
+    { "type": "checkbox", "id": "show_size_guide", "label": "Show size guide modal", "default": true },
+    { "type": "checkbox", "id": "enable_custom_engraving", "label": "Enable custom engraving & gift wrap note", "default": true },
+    { "type": "checkbox", "id": "show_trust_notes", "label": "Show jewellery assurances", "default": true },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout button", "default": true },
+    { "type": "text", "id": "appointment_label", "label": "Secondary action label", "default": "Inquire about bespoke sizing" },
+    { "type": "url", "id": "appointment_link", "label": "Secondary action link" }
+  ],
+  "blocks": [
+    {
+      "type": "details",
+      "name": "Product details accordion",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Materials & Craftsmanship" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Hand-finished by master artisans. Check product specifications for purity, stone details, and dimensions.</p>" }
+      ]
+    }
+  ]
+}
+{% endschema %}

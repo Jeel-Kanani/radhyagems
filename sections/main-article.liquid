@@ -1,0 +1,27 @@
+<article class="section-block page-width article-page">
+  <header class="article-page__header">
+    <p class="eyebrow">{{ article.published_at | date: format: 'abbreviated_date' }}{% if article.author != blank %} · {{ article.author | escape }}{% endif %}</p>
+    <h1>{{ article.title | escape }}</h1>
+  </header>
+
+  {% if article.image %}
+    <div class="article-page__media">
+      {{ article.image | image_url: width: 1600 | image_tag: loading: 'eager', widths: '600, 1000, 1400, 1600', sizes: '(min-width: 990px) 75vw, 100vw', alt: article.image.alt | default: article.title }}
+    </div>
+  {% endif %}
+
+  <div class="article-page__content rte">
+    {{ article.content }}
+  </div>
+
+  <div class="article-page__back">
+    <a class="button button--outline" href="{{ blog.url }}">{{ 'blogs.general.back_to_blog' | t: title: blog.title }}</a>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": []
+}
+{% endschema %}

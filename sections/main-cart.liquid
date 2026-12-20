@@ -1,0 +1,112 @@
+{% liquid
+  assign threshold_cents = settings.cart_free_shipping_threshold | default: 0 | times: 100
+  assign show_shipping_bar = false
+  if settings.cart_show_shipping_bar and threshold_cents > 0
+    assign show_shipping_bar = true
+  endif
+%}
+<section class="cart-page page-width" data-cart-page>
+  <h1>{{ 'cart.title' | t }}</h1>
+  {% if cart.item_count == 0 %}
+    <div class="cart-page__empty">
+      <p>{{ 'cart.empty' | t }}</p>
+      <a class="button button--primary" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+    </div>
+  {% else %}
+    {% if show_shipping_bar %}
+      <div class="cart-shipping-bar cart-shipping-bar--page" data-shipping-bar>
+        <p class="cart-shipping-bar__text" data-shipping-bar-text>
+          {% if cart.total_price >= threshold_cents %}
+            {{ 'cart.free_shipping_unlocked' | t }}
+          {% else %}
+            {% assign remaining = threshold_cents | minus: cart.total_price | money %}
+            {{ 'cart.free_shipping_remaining' | t: amount: remaining }}
+          {% endif %}
+        </p>
+        <div class="cart-shipping-bar__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="cart-shipping-bar__fill" data-shipping-bar-fill></div>
+        </div>
+      </div>
+    {% endif %}
+
+    <form action="{{ routes.cart_url }}" method="post" class="cart-page__form" data-cart-update>
+      <div class="cart-page__items">
+        <p class="form-status" data-cart-page-status role="alert"></p>
+        <ul class="cart-lines cart-lines--page" data-cart-page-lines>
+          {% for item in cart.items %}
+            <li class="cart-line" data-line-key="{{ item.key }}">
+              <a href="{{ item.url }}" class="cart-line__image">
+                {% if item.image %}
+                  {% assign cart_image_alt = item.image.alt | default: item.product.title %}
+                  {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: cart_image_alt }}
+                {% endif %}
+              </a>
+              <div class="cart-line__details">
+                <div class="cart-line__top">
+                  <a class="cart-line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                  <a
+                    class="text-button"
+                    href="{{ routes.cart_change_url }}?id={{ item.key | url_encode }}&quantity=0"
+                    data-cart-remove-key="{{ item.key }}"
+                  >{{ 'cart.remove' | t }}</a>
+                </div>
+                {% unless item.product.has_only_default_variant %}<small>{{ item.variant.title | escape }}</small>{% endunless %}
+                <span class="cart-line__price">{{ item.final_line_price | money }}</span>
+                <div class="quantity-stepper">
+                  <button
+                    type="button"
+                    class="quantity-stepper__btn"
+                    data-cart-qty-step="-1"
+                    data-line-key="{{ item.key }}"
+                    data-current-qty="{{ item.quantity }}"
+                    aria-label="{{ 'accessibility.decrease_quantity' | t }}"
+                  >{% render 'icon', name: 'minus' %}</button>
+                  <label class="visually-hidden" for="CartQuantity-{{ forloop.index }}">{{ 'products.product.quantity' | t }}</label>
+                  <input
+                    id="CartQuantity-{{ forloop.index }}"
+                    type="number"
+                    name="updates[]"
+                    value="{{ item.quantity }}"
+                    min="0"
+                    inputmode="numeric"
+                    data-cart-qty-input
+                    data-line-key="{{ item.key }}"
+                  >
+                  <button
+                    type="button"
+                    class="quantity-stepper__btn"
+                    data-cart-qty-step="1"
+                    data-line-key="{{ item.key }}"
+                    data-current-qty="{{ item.quantity }}"
+                    aria-label="{{ 'accessibility.increase_quantity' | t }}"
+                  >{% render 'icon', name: 'plus' %}</button>
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="cart-page__summary">
+        {% if settings.cart_enable_note %}
+          <div class="cart-drawer__note">
+            <label for="CartPageNote">{{ 'cart.note_label' | t }}</label>
+            <textarea id="CartPageNote" name="note" rows="3" placeholder="{{ 'cart.note_placeholder' | t }}" data-cart-note>{{ cart.note | escape }}</textarea>
+          </div>
+        {% endif %}
+        <p><span>{{ 'cart.subtotal' | t }}</span><strong data-cart-subtotal>{{ cart.total_price | money }}</strong></p>
+        <p class="cart-drawer__tax-note">{{ 'cart.taxes_shipping_note' | t }}</p>
+        <button class="button button--outline button--full" type="submit" name="update">{{ 'cart.update' | t }}</button>
+        <button class="button button--primary button--full" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+        <a class="text-button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+      </div>
+    </form>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

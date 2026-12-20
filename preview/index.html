@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf8f3">
+    <link rel="icon" href="data:,">
+    <title>RADHYA GEMS — Fine &amp; Heritage Jewellery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/base.css">
+    <script src="../assets/hero-video.js" defer></script>
+    <script src="../assets/luxury-motion.js" defer></script>
+    <script src="demo-products.js?v=4" defer></script>
+    <script src="preview-app.js" defer></script>
+    <style>
+      :root {
+        --color-ink: #171310;
+        --color-background: #fbf8f3;
+        --color-surface: #f1eae0;
+        --color-accent: #9b7549;
+        --page-width: 1360px;
+        --font-heading: "Cormorant Garamond", Georgia, serif;
+        --font-body: "Plus Jakarta Sans", -apple-system, sans-serif;
+      }
+      .hero-banner { --hero-height: 680px; }
+      .hero-banner__media img { object-position: center 55%; }
+    </style>
+  </head>
+  <body class="template-index">
+    <div class="announcement-bar announcement-bar--dark" role="region" aria-label="Announcement">
+      Complimentary velvet keepsake box &amp; insured shipping · Explore New Arrivals
+    </div>
+
+    <header class="site-header" data-site-header>
+      <div class="site-header__main page-width">
+        <div class="site-header__utilities site-header__utilities--left">
+          <details class="mobile-menu" data-mobile-menu>
+            <summary class="icon-button" aria-label="Open menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="mobile-menu__panel">
+              <div class="mobile-menu__top"><span>RADHYA GEMS</span><button class="icon-button" type="button" aria-label="Close menu" onclick="this.closest('details').open=false">✕</button></div>
+              <nav aria-label="Mobile navigation">
+                <ul class="mobile-menu__list">
+                  <li><a href="index.html">Home</a></li>
+                  <li><a href="collection.html?category=new-arrivals">New Arrivals</a></li>
+                  <li><a href="collection.html?category=all">Shop All</a></li>
+                  <li><a href="collection.html?category=Rings">Rings</a></li>
+                  <li><a href="collection.html?category=Necklaces">Necklaces</a></li>
+                  <li><a href="collection.html?category=Earrings">Earrings</a></li>
+                  <li><a href="collection.html?category=Bracelets">Bracelets</a></li>
+                  <li><a href="collection.html?category=Pendants">Pendants</a></li>
+                  <li><a href="guide.html">Jewellery Guide</a></li>
+                  <li><a href="track-order.html">Track Order</a></li>
+                  <li><a href="about.html">Our Story</a></li>
+                  <li><a href="contact.html">Contact</a></li>
+                  <li><a href="faq.html">FAQs</a></li>
+                </ul>
+              </nav>
+            </div>
+          </details>
+          <a class="icon-button site-header__search-icon" href="collection.html?category=all" data-open-search aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
+          </a>
+        </div>
+
+        <a class="site-header__brand" href="index.html" aria-label="RADHYA GEMS home"><span>RADHYA GEMS</span></a>
+
+        <div class="site-header__utilities site-header__utilities--right">
+          <a class="icon-button site-header__cart" href="collection.html?category=all" data-open-cart aria-label="Shopping bag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            <span class="cart-count" data-cart-count>0</span>
+          </a>
+        </div>
+      </div>
+
+      <nav class="desktop-navigation page-width" aria-label="Primary navigation">
+        <ul>
+          <li><a href="collection.html?category=new-arrivals">New Arrivals</a></li>
+          <li><a href="collection.html?category=all">Shop All</a></li>
+          <li><a href="collection.html?category=Rings">Rings</a></li>
+          <li><a href="collection.html?category=Necklaces">Necklaces</a></li>
+          <li><a href="collection.html?category=Earrings">Earrings</a></li>
+          <li><a href="collection.html?category=Bracelets">Bracelets</a></li>
+          <li><a href="collection.html?category=Pendants">Pendants</a></li>
+          <li><a href="guide.html">Jewellery Guide</a></li>
+          <li><a href="about.html">Our Story</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="MainContent">
+      <!-- 1. Hero -->
+      <section class="hero-banner hero-banner--light" data-hero-rotation data-rotation-seconds="8" style="--hero-overlay: 0.36;">
+        <div class="hero-banner__media">
+          <picture><img src="images/hero-jewelry.jpg" alt="Gold jewelry arranged in warm natural light"></picture>
+          <div class="hero-banner__video-slide" data-hero-slide aria-hidden="true">
+            <video class="hero-banner__video" muted playsinline loop preload="none" poster="images/hero-jewelry.jpg">
+              <source data-desktop-src="../assets/hero-motion-00.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <div class="hero-banner__content page-width">
+          <p class="eyebrow">The Atelier Edit</p>
+          <h1>Elegance in every detail</h1>
+          <div class="hero-banner__text rte"><p>Heritage Indian artistry meets effortless global silhouettes — crafted to celebrate milestones and everyday rituals.</p></div>
+          <div class="hero-banner__actions">
+            <a class="button button--light" href="collection.html?category=all">Shop Collection</a>
+            <a class="button button--outline-light" href="about.html">Explore Our Story</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Trust Strip -->
+      <section class="trust-bar" data-reveal>
+        <div class="trust-bar__grid page-width" style="--trust-cols: 5;">
+          <div class="trust-bar__item">
+            <span class="trust-bar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3 4.5 6v6c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <div class="trust-bar__copy"><h3>Verified Craftsmanship</h3><p>Transparent purity &amp; material specs</p></div>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z" stroke-linejoin="round"/></svg></span>
+            <div class="trust-bar__copy"><h3>Curated Gemstones</h3><p>Diamonds, pearls &amp; natural stones</p></div>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 10h16v10H4zm-1-4h18v4H3zm9 0v14"/></svg></span>
+            <div class="trust-bar__copy"><h3>Velvet Keepsake Box</h3><p>Signature gift box on every order</p></div>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6h11v10H3zm11 4h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/></svg></span>
+            <div class="trust-bar__copy"><h3>Insured Delivery</h3><p>Tracked domestic &amp; global dispatch</p></div>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h18v8H3z"/><path d="M7 8v4m4-4v3m4-3v4m4-4v3"/></svg></span>
+            <div class="trust-bar__copy"><h3>Bespoke Sizing</h3><p>Ring, chain &amp; wrist concierge</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Shop by Category (5 categories incl. Pendants) -->
+      <section class="section-block page-width" id="categories" data-reveal>
+        <div class="section-heading">
+          <p class="eyebrow">Collections</p>
+          <h2>Shop by category</h2>
+          <p>From sculptural bands to fine chains, earrings, bracelets, and delicate pendants.</p>
+        </div>
+        <div class="collection-tiles" style="--tile-columns: 5" data-stagger>
+          <a class="collection-tile" href="collection.html?category=Rings"><img src="images/rg-01-1.jpg" alt="Fine rings" loading="lazy"><span>Rings</span></a>
+          <a class="collection-tile" href="collection.html?category=Necklaces"><img src="images/rg-06-1.jpg" alt="Diamond necklaces" loading="lazy"><span>Necklaces</span></a>
+          <a class="collection-tile" href="collection.html?category=Earrings"><img src="images/rg-07-1.jpg" alt="Diamond earrings" loading="lazy"><span>Earrings</span></a>
+          <a class="collection-tile" href="collection.html?category=Bracelets"><img src="images/rg-10-1.jpg" alt="Diamond tennis bracelets" loading="lazy"><span>Bracelets</span></a>
+          <a class="collection-tile" href="collection.html?category=Pendants"><img src="images/rg-06-2.jpg" alt="Fine sapphire and diamond pendants" loading="lazy"><span>Pendants</span></a>
+        </div>
+      </section>
+
+      <!-- 4. Best Sellers -->
+      <section class="section-block page-width" id="bestsellers" data-reveal>
+        <div class="section-heading section-heading--row">
+          <div>
+            <p class="eyebrow">Most loved</p>
+            <h2>Best sellers</h2>
+            <p>Signature silhouettes treasured by our clients for effortless daily wear.</p>
+          </div>
+          <a class="text-button" href="collection.html?category=best-sellers">Shop best sellers</a>
+        </div>
+        <div class="product-grid product-grid--rail" id="BestsellersGrid"></div>
+      </section>
+
+      <!-- 5. New Arrivals -->
+      <section class="section-block page-width" id="new-arrivals" data-reveal>
+        <div class="section-heading section-heading--row">
+          <div>
+            <p class="eyebrow">Latest release</p>
+            <h2>New arrivals</h2>
+            <p>Fresh from our atelier — bridal heirlooms, solitaire bands, and layering essentials.</p>
+          </div>
+          <a class="text-button" href="collection.html?category=new-arrivals">View new arrivals</a>
+        </div>
+        <div class="product-grid product-grid--rail" id="NewArrivalsGrid"></div>
+      </section>
+
+      <!-- 6. Shop by Occasion -->
+      <section class="section-block page-width occasion-showcase" data-reveal>
+        <div class="section-heading">
+          <p class="eyebrow">Shop by occasion</p>
+          <h2>Jewellery for every chapter</h2>
+          <p>Whether celebrating a wedding, engagement, daily ritual, or milestone gift.</p>
+        </div>
+        <div class="occasion-grid" data-stagger>
+          <a class="occasion-card" href="collection.html?category=Necklaces" data-tilt-card>
+            <div class="occasion-card__media"><img src="images/bridal-heritage.jpg" alt="Bridal 22k gold and polki choker" loading="lazy"></div>
+            <div class="occasion-card__overlay">
+              <span class="occasion-card__tag">Wedding</span>
+              <h3>Wedding &amp; Bridal</h3>
+              <p>Heritage polki, kundan &amp; statement chokers</p>
+              <span class="occasion-card__cta">Discover &rarr;</span>
+            </div>
+          </a>
+          <a class="occasion-card" href="collection.html?category=Rings" data-tilt-card>
+            <div class="occasion-card__media"><img src="images/diamond-ring.jpg" alt="18k gold diamond solitaire ring" loading="lazy"></div>
+            <div class="occasion-card__overlay">
+              <span class="occasion-card__tag">Engagement</span>
+              <h3>Solitaires &amp; Bands</h3>
+              <p>18K diamonds &amp; architectural rings</p>
+              <span class="occasion-card__cta">Discover &rarr;</span>
+            </div>
+          </a>
+          <a class="occasion-card" href="collection.html?category=all" data-tilt-card>
+            <div class="occasion-card__media"><img src="images/everyday-luxury.jpg" alt="Layered gold chains, hoops, and pearl bracelet" loading="lazy"></div>
+            <div class="occasion-card__overlay">
+              <span class="occasion-card__tag">Everyday</span>
+              <h3>Everyday Luxury</h3>
+              <p>Fine chains, hoops &amp; freshwater pearls</p>
+              <span class="occasion-card__cta">Discover &rarr;</span>
+            </div>
+          </a>
+          <a class="occasion-card" href="collection.html?category=Pendants" data-tilt-card>
+            <div class="occasion-card__media"><img src="images/gift-atelier.jpg" alt="Velvet keepsake jewellery gift box" loading="lazy"></div>
+            <div class="occasion-card__overlay">
+              <span class="occasion-card__tag">Gifting</span>
+              <h3>The Gift Atelier</h3>
+              <p>Velvet keepsake boxes &amp; handwritten notes</p>
+              <span class="occasion-card__cta">Discover &rarr;</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 7. Featured Collections (Gold, Diamond, Silver, Gemstone & Pearl) -->
+      <section class="section-block page-width curated-tabs" id="collections-tabs" data-reveal>
+        <div class="section-heading section-heading--row">
+          <div>
+            <p class="eyebrow">Featured Collections</p>
+            <h2>Explore by metal &amp; stone</h2>
+          </div>
+          <div class="curated-tabs__nav" role="tablist" aria-label="Filter by material">
+            <button type="button" class="curated-tab is-active" data-home-material="Gold">Gold</button>
+            <button type="button" class="curated-tab" data-home-material="Diamond">Diamond</button>
+            <button type="button" class="curated-tab" data-home-material="Silver">Silver</button>
+            <button type="button" class="curated-tab" data-home-material="Pearl">Gemstone &amp; Pearl</button>
+          </div>
+        </div>
+        <div class="product-grid product-grid--rail" id="MaterialGrid"></div>
+      </section>
+
+      <!-- 8. Interactive 3D Atelier -->
+      <section class="section-block atelier-3d" data-reveal>
+        <div class="atelier-3d__wrap page-width">
+          <div class="atelier-3d__stage-col">
+            <div class="atelier-3d__canvas-frame" data-3d-stage>
+              <canvas class="atelier-3d__canvas" data-3d-canvas aria-label="Interactive 3D rotating diamond solitaire and gold ring"></canvas>
+              <div class="atelier-3d__hud">
+                <span class="atelier-3d__badge">Interactive 3D Atelier · Drag to Rotate</span>
+                <div class="atelier-3d__presets" role="group" aria-label="3D finish presets">
+                  <button type="button" class="atelier-3d__preset is-active" data-3d-preset="gold">18K Yellow Gold</button>
+                  <button type="button" class="atelier-3d__preset" data-3d-preset="rose">Rose Gold</button>
+                  <button type="button" class="atelier-3d__preset" data-3d-preset="platinum">Platinum &amp; Emerald</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="atelier-3d__content">
+            <p class="eyebrow">360° Interactive Atelier</p>
+            <h2>Precision-cut radiance from every angle</h2>
+            <div class="rte"><p>Inspired by heritage Indian karigari and international high-jewellery architecture. Drag the 3D solitaire to inspect its form across yellow gold, rose gold, and platinum finishes.</p></div>
+            <ul class="atelier-3d__pillars">
+              <li><strong>Transparent Specifications</strong><span>Clear purity, metal weight &amp; stone details on every piece</span></li>
+              <li><strong>Certified Gemstones</strong><span>Hand-selected diamonds, pearls &amp; natural stones</span></li>
+              <li><strong>Custom Sizing &amp; Engraving</strong><span>Personalize fit, engraving notes &amp; bespoke requests</span></li>
+            </ul>
+            <a class="button button--primary" href="collection.html?category=Rings">Explore rings &amp; solitaires</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Campaign Motion Reels -->
+      <section class="section-block video-reel" data-reveal>
+        <div class="page-width">
+          <div class="section-heading section-heading--row">
+            <div><p class="eyebrow">In Motion</p><h2>Crafted to catch the light</h2></div>
+            <a class="text-button" href="collection.html?category=all">Explore all pieces</a>
+          </div>
+          <div class="video-reel__grid" data-stagger>
+            <article class="video-reel__card"><a href="collection.html?category=all" class="video-reel__media"><video class="video-reel__video" autoplay muted loop playsinline preload="metadata" poster="images/hero-jewelry.jpg"><source src="../assets/hero-motion-00.mp4" type="video/mp4"></video><div class="video-reel__caption"><span class="video-reel__tag">Campaign Film</span><h3>Golden Hour Sculptures</h3><span class="video-reel__cta">Shop story &rarr;</span></div></a></article>
+            <article class="video-reel__card"><a href="collection.html?category=Necklaces" class="video-reel__media"><img class="video-reel__img" src="images/bridal-heritage.jpg" alt="Bridal heritage choker" loading="lazy"><div class="video-reel__caption"><span class="video-reel__tag">Bridal Atelier</span><h3>Heritage Trousseau</h3><span class="video-reel__cta">Shop story &rarr;</span></div></a></article>
+            <article class="video-reel__card"><a href="collection.html?category=Necklaces" class="video-reel__media"><img class="video-reel__img" src="images/everyday-luxury.jpg" alt="Everyday gold and pearl layering" loading="lazy"><div class="video-reel__caption"><span class="video-reel__tag">Layering Edit</span><h3>Luminous Layering</h3><span class="video-reel__cta">Shop story &rarr;</span></div></a></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Brand Story -->
+      <section class="image-with-text page-width image-with-text--image-first" id="story" data-reveal>
+        <div class="image-with-text__media"><img src="images/gift-atelier.jpg" alt="RADHYA GEMS velvet keepsake jewellery box" loading="lazy"></div>
+        <div class="image-with-text__content">
+          <p class="eyebrow">Why Radhya Gems</p>
+          <h2>A point of view, in every detail</h2>
+          <div class="rte">
+            <p>RADHYA GEMS brings together traditional Indian craftsmanship and quiet international elegance — offering transparent pricing, thoughtful gift presentation, and personal concierge support across India and worldwide.</p>
+          </div>
+          <a class="button button--outline" href="about.html">Our story</a>
+        </div>
+      </section>
+
+      <!-- 11. Customer Reviews -->
+      <section class="section-block testimonials" data-reveal>
+        <div class="page-width">
+          <div class="section-heading"><p class="eyebrow">Customer Reviews</p><h2>Treasured across milestones</h2></div>
+          <div class="testimonials__grid" data-stagger>
+            <figure class="testimonial"><span class="testimonial__mark" aria-hidden="true">“</span><blockquote><p>The craftsmanship and finish feel extraordinary. My bridal choker and everyday chain arrived in the most thoughtful velvet keepsake box.</p></blockquote><figcaption><strong>Ananya M. · Mumbai</strong><span>Heritage Bridal &amp; Layering Edit</span></figcaption></figure>
+            <figure class="testimonial"><span class="testimonial__mark" aria-hidden="true">“</span><blockquote><p>Subtle, sculptural, and impossibly comfortable. I wear the Contour Band Ring and Sculpted Hoops every single day.</p></blockquote><figcaption><strong>Meera K. · London</strong><span>Contour Band &amp; Gold Hoops</span></figcaption></figure>
+            <figure class="testimonial"><span class="testimonial__mark" aria-hidden="true">“</span><blockquote><p>The sizing concierge helped me pick the exact chain length for an anniversary gift. Seamless from browsing to unboxing.</p></blockquote><figcaption><strong>Rohan S. · Bengaluru</strong><span>18K Solitaire &amp; Gift Atelier</span></figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. Instagram / Social Gallery -->
+      <section class="section-block page-width social-gallery" data-reveal>
+        <div class="section-heading section-heading--row">
+          <div><p class="eyebrow">Instagram &amp; Community</p><h2>Worn by you · @radhyagems</h2></div>
+          <a class="text-button" href="collection.html?category=all">Shop the gallery</a>
+        </div>
+        <div class="social-gallery__grid" data-stagger>
+          <a class="social-gallery__tile" href="product.html?handle=emerald-diamond-toi-et-moi-ring"><img src="images/rg-05-1.jpg" alt="Toi et Moi Emerald Ring" loading="lazy"><span class="social-gallery__overlay"><span>Toi et Moi Emerald</span></span></a>
+          <a class="social-gallery__tile" href="product.html?handle=kite-bezel-solitaire-ring"><img src="images/rg-01-1.jpg" alt="Kite Solitaire Ring" loading="lazy"><span class="social-gallery__overlay"><span>Kite Solitaire</span></span></a>
+          <a class="social-gallery__tile" href="product.html?handle=sapphire-station-diamond-necklace"><img src="images/rg-06-1.jpg" alt="Sapphire Station Necklace" loading="lazy"><span class="social-gallery__overlay"><span>Station Necklace</span></span></a>
+          <a class="social-gallery__tile" href="product.html?handle=oval-diamond-huggie-earrings"><img src="images/rg-07-1.jpg" alt="Oval Huggie Drops" loading="lazy"><span class="social-gallery__overlay"><span>Oval Huggies</span></span></a>
+          <a class="social-gallery__tile" href="product.html?handle=emerald-bezel-tennis-bracelet"><img src="images/rg-10-1.jpg" alt="Bezel Tennis Bracelet" loading="lazy"><span class="social-gallery__overlay"><span>Tennis Bracelet</span></span></a>
+          <a class="social-gallery__tile" href="product.html?handle=twin-pear-marquise-studs"><img src="images/rg-11-1.jpg" alt="Twin Pear Drop Studs" loading="lazy"><span class="social-gallery__overlay"><span>Pear Drop Studs</span></span></a>
+        </div>
+      </section>
+
+      <!-- 13. Concierge CTA -->
+      <section class="call-to-action" data-reveal>
+        <div class="call-to-action__media"><img src="images/hero-jewelry.jpg" alt="" loading="lazy"></div>
+        <div class="call-to-action__content">
+          <p class="eyebrow">Bespoke &amp; Concierge</p>
+          <h2>Custom sizing, gifting &amp; styling guidance</h2>
+          <p>Need help choosing a diamond solitaire, verifying delivery timelines, or requesting a bespoke engraving? Reach our concierge team directly.</p>
+          <a class="button button--light" href="contact.html">Contact Concierge</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__main page-width">
+        <div class="site-footer__intro">
+          <a class="site-footer__brand" href="index.html">RADHYA GEMS</a>
+          <div class="rte"><p>Fine everyday silhouettes, luminous gemstones, and heirloom-inspired designs crafted to celebrate every chapter.</p></div>
+          <div class="site-footer__newsletter">
+            <h2>Private previews &amp; seasonal releases</h2>
+            <p class="site-footer__newsletter-subtext">Receive early access to limited editions, offers, and atelier stories.</p>
+            <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed ✓';">
+              <label class="visually-hidden" for="PreviewNewsletterEmail">Email address</label>
+              <input id="PreviewNewsletterEmail" name="email" type="email" placeholder="Email address" required>
+              <button class="button button--primary" type="submit">Subscribe</button>
+            </form>
+          </div>
+        </div>
+        <div class="site-footer__menus">
+          <div class="site-footer__menu-col">
+            <h2>Shop</h2>
+            <ul>
+              <li><a href="collection.html?category=all">All Jewellery</a></li>
+              <li><a href="collection.html?category=Rings">Rings</a></li>
+              <li><a href="collection.html?category=Necklaces">Necklaces</a></li>
+              <li><a href="collection.html?category=Earrings">Earrings</a></li>
+              <li><a href="collection.html?category=Bracelets">Bracelets</a></li>
+              <li><a href="collection.html?category=Pendants">Pendants</a></li>
+            </ul>
+          </div>
+          <div class="site-footer__menu-col">
+            <h2>Client Care</h2>
+            <ul>
+              <li><a href="about.html">Our Story</a></li>
+              <li><a href="guide.html">Jewellery Guide</a></li>
+              <li><a href="track-order.html">Track Order</a></li>
+              <li><a href="faq.html">FAQs &amp; Care</a></li>
+              <li><a href="contact.html">Contact Concierge</a></li>
+            </ul>
+          </div>
+          <div class="site-footer__menu-col">
+            <h2>Policies</h2>
+            <ul>
+              <li><a href="faq.html">Shipping Policy</a></li>
+              <li><a href="faq.html">Returns &amp; Exchange</a></li>
+              <li><a href="contact.html">Privacy &amp; Terms</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="site-footer__bottom page-width">
+        <small>© 2026 RADHYA GEMS. All rights reserved.</small>
+        <div class="payment-badges-text">UPI · Visa · Mastercard · Amex · Insured Checkout</div>
+      </div>
+    </footer>
+
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        const products = window.demoProducts || [];
+        const { renderCard, renderWishlist } = window.previewStore;
+
+        const bestGrid = document.getElementById('BestsellersGrid');
+        if (bestGrid) bestGrid.innerHTML = products.filter((p) => p.bestSeller).slice(0, 4).map(renderCard).join('');
+
+        const newGrid = document.getElementById('NewArrivalsGrid');
+        if (newGrid) newGrid.innerHTML = products.filter((p) => p.isNew).slice(0, 4).map(renderCard).join('');
+
+        const matGrid = document.getElementById('MaterialGrid');
+        const renderMaterial = (mat) => {
+          if (!matGrid) return;
+          const items = mat === 'Diamond'
+            ? products.filter((p) => p.stone.toLowerCase().includes('diamond') || p.stone.toLowerCase().includes('polki') || p.stone.toLowerCase().includes('white')).slice(0, 4)
+            : products.filter((p) => p.material === mat).slice(0, 4);
+          matGrid.innerHTML = items.map(renderCard).join('');
+          renderWishlist();
+        };
+        renderMaterial('Gold');
+
+        document.querySelectorAll('[data-home-material]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-home-material]').forEach((b) => b.classList.toggle('is-active', b === btn));
+            renderMaterial(btn.dataset.homeMaterial);
+          });
+        });
+
+        renderWishlist();
+      });
+    </script>
+  </body>
+</html>

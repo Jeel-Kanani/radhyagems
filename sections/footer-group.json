@@ -1,0 +1,28 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "description": "<p>Fine everyday silhouettes, luminous gemstones, and heirloom-inspired designs crafted to celebrate every chapter.</p>",
+        "newsletter_enable": true,
+        "newsletter_heading": "Private previews & seasonal releases",
+        "newsletter_subtext": "Receive early access to limited editions, offers, and atelier stories.",
+        "newsletter_button": "Subscribe"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

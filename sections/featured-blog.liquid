@@ -1,0 +1,40 @@
+{% assign featured_blog = section.settings.blog %}
+<section class="section-block page-width">
+  <div class="section-heading section-heading--row">
+    <h2>{{ section.settings.heading | escape }}</h2>
+    {% if featured_blog != blank %}<a class="text-button" href="{{ featured_blog.url }}">{{ section.settings.link_label | escape }}</a>{% endif %}
+  </div>
+  {% if featured_blog != blank %}
+    <div class="article-grid">
+      {% for article in featured_blog.articles limit: section.settings.articles_to_show %}
+        <article class="article-card">
+          <a href="{{ article.url }}" class="article-card__image">
+            {% if article.image %}
+              {% assign article_image_alt = article.image.alt | default: article.title %}
+              {{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 33vw, 100vw', alt: article_image_alt }}
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {% endif %}
+          </a>
+          <p class="eyebrow">{{ article.blog.title | escape }}</p>
+          <h3><a href="{{ article.url }}">{{ article.title | escape }}</a></h3>
+          {% if section.settings.show_excerpt %}<p>{{ article.excerpt_or_content | strip_html | truncate: 140 }}</p>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Featured blog",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Journal" },
+    { "type": "blog", "id": "blog", "label": "Blog" },
+    { "type": "range", "id": "articles_to_show", "min": 2, "max": 6, "step": 1, "label": "Articles to show", "default": 3 },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Show excerpts", "default": true },
+    { "type": "text", "id": "link_label", "label": "Blog link label", "default": "Read the journal" }
+  ],
+  "presets": [{ "name": "Featured blog" }]
+}
+{% endschema %}

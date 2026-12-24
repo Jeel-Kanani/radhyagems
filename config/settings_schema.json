@@ -144,7 +144,8 @@
         "type": "text",
         "id": "whatsapp_number",
         "label": "WhatsApp concierge number (digits with country code)",
-        "info": "Example: 919876543210. Leave blank to hide WhatsApp buttons."
+        "default": "17345783417",
+        "info": "Example: 17345783417. Leave blank to hide WhatsApp buttons."
       },
       {
         "type": "text",

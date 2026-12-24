@@ -7,6 +7,14 @@
     assign diff = current_variant.compare_at_price | minus: current_variant.price
     assign discount_pct = diff | times: 100 | divided_by: current_variant.compare_at_price
   endif
+  assign initial_max_qty = 10
+  if current_variant.inventory_management == 'shopify' and current_variant.inventory_policy == 'deny'
+    assign initial_max_qty = current_variant.inventory_quantity | at_least: 0
+  endif
+  assign initial_low_stock = false
+  if current_variant.available and current_variant.inventory_management == 'shopify' and current_variant.inventory_policy == 'deny' and current_variant.inventory_quantity > 0 and current_variant.inventory_quantity <= 5
+    assign initial_low_stock = true
+  endif
 %}
 <div class="product-breadcrumb page-width" aria-label="Breadcrumb">
   <a href="{{ routes.root_url }}">{{ 'accessibility.home' | t }}</a>
@@ -131,9 +139,13 @@
       Inclusive of luxury keepsake packaging · Taxes/GST &amp; EMI options shown at checkout
     </p>
 
-    <p class="product-availability{% unless current_variant.available %} is-out{% endunless %}" data-product-availability>
+    <p class="product-availability{% unless current_variant.available %} is-out{% elsif initial_low_stock %} is-low{% endunless %}" data-product-availability>
       {% if current_variant.available %}
-        {{ 'products.product.in_stock' | t }}
+        {% if initial_low_stock %}
+          Only {{ current_variant.inventory_quantity }} left in stock — ready to dispatch
+        {% else %}
+          {{ 'products.product.in_stock' | t }}
+        {% endif %}
       {% else %}
         {{ 'products.product.out_of_stock' | t }}
       {% endif %}
@@ -174,38 +186,40 @@
                 {% endif %}
               </div>
 
-              {% if option.values.size <= 30 %}
-                <div class="product-option-pills{% if is_swatch %} product-option-pills--swatches{% endif %}">
-                  {% for value in option.values %}
-                    {% assign val_down = value | downcase %}
-                    {% assign swatch_hex = '#c9a66b' %}
-                    {% if val_down contains 'rose' or val_down contains 'pink' %}{% assign swatch_hex = '#d79c8c' %}
-                    {% elsif val_down contains 'silver' or val_down contains 'white' or val_down contains 'platinum' or val_down contains 'rhodium' %}{% assign swatch_hex = '#d8dadc' %}
-                    {% elsif val_down contains 'pearl' or val_down contains 'ivory' %}{% assign swatch_hex = '#f3eee4' %}
-                    {% elsif val_down contains 'emerald' or val_down contains 'green' %}{% assign swatch_hex = '#2f6d52' %}
-                    {% elsif val_down contains 'sapphire' or val_down contains 'blue' %}{% assign swatch_hex = '#2b4b7c' %}
-                    {% elsif val_down contains 'ruby' or val_down contains 'red' or val_down contains 'maroon' %}{% assign swatch_hex = '#8b2635' %}
-                    {% elsif val_down contains 'black' or val_down contains 'onyx' or val_down contains 'oxid' %}{% assign swatch_hex = '#2c2927' %}
-                    {% elsif val_down contains 'copper' or val_down contains 'bronze' or val_down contains 'champagne' %}{% assign swatch_hex = '#b88655' %}
-                    {% endif %}
-                    <button
-                      type="button"
-                      class="option-pill{% if is_swatch %} option-pill--swatch{% endif %}{% if option.selected_value == value %} is-selected{% endif %}"
-                      data-option-pill
-                      data-option-index="{{ option_idx }}"
-                      data-option-value="{{ value | escape }}"
-                      aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
-                      {% if is_swatch %}style="--swatch-color: {{ swatch_hex }};"{% endif %}
-                    >
-                      {% if is_swatch %}<span class="option-pill__dot" aria-hidden="true"></span>{% endif %}
-                      <span>{{ value | escape }}</span>
-                    </button>
-                  {% endfor %}
-                </div>
-              {% endif %}
+              {% unless is_size_option %}
+                {% if option.values.size <= 30 %}
+                  <div class="product-option-pills{% if is_swatch %} product-option-pills--swatches{% endif %}">
+                    {% for value in option.values %}
+                      {% assign val_down = value | downcase %}
+                      {% assign swatch_hex = '#c9a66b' %}
+                      {% if val_down contains 'rose' or val_down contains 'pink' %}{% assign swatch_hex = '#d79c8c' %}
+                      {% elsif val_down contains 'silver' or val_down contains 'white' or val_down contains 'platinum' or val_down contains 'rhodium' %}{% assign swatch_hex = '#d8dadc' %}
+                      {% elsif val_down contains 'pearl' or val_down contains 'ivory' %}{% assign swatch_hex = '#f3eee4' %}
+                      {% elsif val_down contains 'emerald' or val_down contains 'green' %}{% assign swatch_hex = '#2f6d52' %}
+                      {% elsif val_down contains 'sapphire' or val_down contains 'blue' %}{% assign swatch_hex = '#2b4b7c' %}
+                      {% elsif val_down contains 'ruby' or val_down contains 'red' or val_down contains 'maroon' %}{% assign swatch_hex = '#8b2635' %}
+                      {% elsif val_down contains 'black' or val_down contains 'onyx' or val_down contains 'oxid' %}{% assign swatch_hex = '#2c2927' %}
+                      {% elsif val_down contains 'copper' or val_down contains 'bronze' or val_down contains 'champagne' %}{% assign swatch_hex = '#b88655' %}
+                      {% endif %}
+                      <button
+                        type="button"
+                        class="option-pill{% if is_swatch %} option-pill--swatch{% endif %}{% if option.selected_value == value %} is-selected{% endif %}"
+                        data-option-pill
+                        data-option-index="{{ option_idx }}"
+                        data-option-value="{{ value | escape }}"
+                        aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                        {% if is_swatch %}style="--swatch-color: {{ swatch_hex }};"{% endif %}
+                      >
+                        {% if is_swatch %}<span class="option-pill__dot" aria-hidden="true"></span>{% endif %}
+                        <span>{{ value | escape }}</span>
+                      </button>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endunless %}
 
               <select
-                class="product-option-select{% if option.values.size <= 30 %} visually-hidden{% endif %}"
+                class="product-option-select{% if is_size_option == false and option.values.size <= 30 %} visually-hidden{% endif %}"
                 name="options[{{ option.name | escape }}]"
                 data-product-option
                 data-option-index="{{ option_idx }}"
@@ -242,9 +256,9 @@
         <div class="product-form__quantity">
           <label class="visually-hidden" for="ProductQuantity-{{ section.id }}">{{ 'products.product.quantity' | t }}</label>
           <div class="quantity-stepper" data-product-qty-stepper>
-            <button type="button" class="quantity-stepper__btn" data-qty-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}">{% render 'icon', name: 'minus' %}</button>
-            <input id="ProductQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
-            <button type="button" class="quantity-stepper__btn" data-qty-step="1" aria-label="{{ 'accessibility.increase_quantity' | t }}">{% render 'icon', name: 'plus' %}</button>
+            <button type="button" class="quantity-stepper__btn" data-qty-step="-1" disabled aria-label="{{ 'accessibility.decrease_quantity' | t }}">{% render 'icon', name: 'minus' %}</button>
+            <input id="ProductQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" max="{{ initial_max_qty | at_least: 1 }}" inputmode="numeric">
+            <button type="button" class="quantity-stepper__btn" data-qty-step="1" {% if initial_max_qty <= 1 or current_variant.available == false %}disabled{% endif %} aria-label="{{ 'accessibility.increase_quantity' | t }}">{% render 'icon', name: 'plus' %}</button>
           </div>
         </div>
 
@@ -339,6 +353,9 @@
           "price": {{ variant.price }},
           "compare_at_price": {{ variant.compare_at_price | default: 0 }},
           "available": {{ variant.available | json }},
+          "inventory_management": {{ variant.inventory_management | json }},
+          "inventory_policy": {{ variant.inventory_policy | json }},
+          "inventory_quantity": {{ variant.inventory_quantity | default: 0 }},
           "sku": {{ variant.sku | json }},
           "featured_media_id": {{ variant.featured_media.id | default: 'null' }},
           "featured_image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1200 | json }}{% else %}null{% endif %}

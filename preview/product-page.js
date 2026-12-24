@@ -14,7 +14,7 @@
   const secondaryImage = document.querySelector("[data-product-image-secondary]");
   const colorWrap = document.querySelector("[data-demo-color-pills]");
   const colorLabel = document.querySelector("[data-demo-color-label]");
-  const pillsWrap = document.querySelector("[data-demo-option-pills]");
+  const sizeSelect = document.querySelector("[data-demo-option-select]");
   const purityWrap = document.querySelector("[data-demo-purity-pills]");
   const purityLabel = document.querySelector("[data-demo-purity-label]");
   const optLabel = document.querySelector("[data-demo-option-label]");
@@ -132,9 +132,15 @@
     });
   }
 
-  pillsWrap.innerHTML = optSet.values.map((v, i) => `
-    <button type="button" class="option-pill${i === 0 ? " is-selected" : ""}" data-demo-pill="${v}" aria-pressed="${i === 0}">${v}</button>
-  `).join("");
+  if (sizeSelect) {
+    sizeSelect.innerHTML = optSet.values.map((v, i) => `
+      <option value="${v}" ${i === 0 ? "selected" : ""}>${v}</option>
+    `).join("");
+    sizeSelect.addEventListener("change", () => {
+      selectedOpt = sizeSelect.value;
+      if (optValLabel) optValLabel.textContent = selectedOpt;
+    });
+  }
 
   if (purityWrap) {
     const purities = ["925 Sterling", "10K (417)", "14K (585)", "18K (750)", "22K (916)"];
@@ -157,18 +163,6 @@
     });
   }
 
-  pillsWrap.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-demo-pill]");
-    if (!btn) return;
-    selectedOpt = btn.dataset.demoPill;
-    if (optValLabel) optValLabel.textContent = selectedOpt;
-    pillsWrap.querySelectorAll("[data-demo-pill]").forEach((p) => {
-      const active = p === btn;
-      p.classList.toggle("is-selected", active);
-      p.setAttribute("aria-pressed", String(active));
-    });
-  });
-
   const galleryList = Array.isArray(product.gallery) && product.gallery.length ? product.gallery : [product.image, product.alternate].filter(Boolean);
   const thumbsWrap = document.querySelector(".product-gallery__thumbs");
   if (thumbsWrap) {
@@ -185,11 +179,64 @@
     });
   }
 
+  const maxStock = product.stock || 10;
+  const availEl = document.querySelector(".product-availability");
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const decStepBtn = document.querySelector('[data-qty-step="-1"]');
+  const incStepBtn = document.querySelector('[data-qty-step="1"]');
+
+  const currentVariantKey = () => {
+    const note = document.getElementById("PreviewCustomNote")?.value.trim();
+    return `${selectedColor} · ${selectedPurity} · ${selectedOpt}${note ? ` (${note})` : ''}`;
+  };
+
+  const syncPreviewStockUI = () => {
+    const inBag = window.previewStore.getVariantInCart(product.handle, currentVariantKey());
+    const remaining = Math.max(0, maxStock - inBag);
+    const cap = Math.max(1, remaining);
+    qtyInput.max = String(cap);
+    const cur = Math.max(1, Math.min(cap, Math.round(Number(qtyInput.value) || 1)));
+    qtyInput.value = String(cur);
+    if (decStepBtn) decStepBtn.disabled = remaining <= 0 || cur <= 1;
+    if (incStepBtn) incStepBtn.disabled = remaining <= 0 || cur >= cap;
+    [submitBtn, stickyButton].filter(Boolean).forEach((b) => {
+      b.disabled = remaining <= 0;
+      b.textContent = remaining <= 0 ? "Max in bag" : "Add to bag";
+    });
+    if (availEl) {
+      availEl.classList.remove("is-out", "is-low");
+      if (remaining <= 0) {
+        availEl.textContent = `All ${inBag} available pieces are already in your bag`;
+        availEl.classList.add("is-low");
+      } else if (maxStock <= 5 && inBag > 0) {
+        availEl.textContent = `Only ${maxStock} left in stock (${inBag} in bag · ${remaining} more available)`;
+        availEl.classList.add("is-low");
+      } else if (maxStock <= 5) {
+        availEl.textContent = `Only ${maxStock} left in stock — ready to dispatch`;
+        availEl.classList.add("is-low");
+      } else {
+        availEl.textContent = "In stock — ready to dispatch";
+      }
+    }
+  };
+
   document.querySelectorAll("[data-qty-step]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      qtyInput.value = String(Math.max(1, Number(qtyInput.value || 1) + Number(btn.dataset.qtyStep)));
+      const cap = Math.max(1, Number(qtyInput.max) || maxStock);
+      qtyInput.value = String(Math.max(1, Math.min(cap, Number(qtyInput.value || 1) + Number(btn.dataset.qtyStep))));
+      syncPreviewStockUI();
     });
   });
+
+  qtyInput.addEventListener("input", () => {
+    const cap = Math.max(1, Number(qtyInput.max) || maxStock);
+    if (Number(qtyInput.value) > cap) qtyInput.value = String(cap);
+    else if (Number(qtyInput.value) < 1) qtyInput.value = "1";
+    syncPreviewStockUI();
+  });
+
+  document.addEventListener("radhya:preview-cart-updated", syncPreviewStockUI);
+  syncPreviewStockUI();
 
   // Render matching & recently viewed
   const recGrid = document.getElementById("PreviewRecGrid");
@@ -210,10 +257,9 @@
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const note = document.getElementById("PreviewCustomNote")?.value.trim();
-    const variantStr = `${selectedColor} · ${selectedPurity} · ${selectedOpt}${note ? ` (${note})` : ''}`;
-    window.previewStore.addItem(product.handle, variantStr, Number(qtyInput.value || 1));
-    status.textContent = "Added to your bag.";
+    const res = window.previewStore.addItem(product.handle, currentVariantKey(), Number(qtyInput.value || 1));
+    status.textContent = res.added > 0 ? "Added to your bag." : `Maximum available stock (${maxStock}) already in your bag.`;
+    syncPreviewStockUI();
   });
   stickyButton.addEventListener("click", () => form.requestSubmit());
 })();

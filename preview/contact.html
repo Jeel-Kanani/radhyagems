@@ -31,27 +31,29 @@
     <main id="MainContent">
       <section class="contact-page page-width">
         <header class="contact-page__intro">
-          <p class="eyebrow">Client concierge</p>
+          <p class="eyebrow">Canton Studio · Client Concierge</p>
           <h1>Contact us</h1>
-          <p>Questions about a piece, ring sizing, or a custom gift? Send us a note and our team will be glad to help.</p>
+          <p>Private studio viewings by appointment in Canton, Michigan — plus bespoke natural &amp; lab-grown diamond consultations worldwide.</p>
         </header>
         <div class="contact-page__layout">
           <aside class="contact-page__details">
-            <div class="contact-page__detail"><h2>Concierge &amp; Appointments</h2><p>Available for styling advice, sizing guidance, and order assistance.</p></div>
-            <div class="contact-page__detail"><h2>Our Boutique</h2><p>RADHYA GEMS</p><p>By appointment · Client concierge studio</p></div>
-            <div class="contact-page__detail"><h2>Boutique Hours</h2><p>Monday – Saturday, 10:00 AM – 7:00 PM</p></div>
+            <div class="contact-page__detail"><h2>Private Studio &amp; Concierge</h2><p><strong>Hitesh Mangukiya</strong></p><p>Available by appointment for private diamond viewings, bespoke ring design, ring sizing, and order support.</p></div>
+            <div class="contact-page__detail"><h2>Canton Studio Address</h2><p>RADHYA GEMS</p><p>840 N Haggerty Rd, Canton, Michigan 48187</p><p><a href="https://maps.google.com/?q=840+N+Haggerty+Rd,+Canton,+Michigan+48187" target="_blank" rel="noopener noreferrer">View on Google Maps</a></p></div>
+            <div class="contact-page__detail"><h2>Direct Phone</h2><p><a href="tel:+17345783417">+1 (734) 578-3417</a></p></div>
+            <div class="contact-page__detail"><h2>Studio Hours</h2><p>By Appointment · Monday – Saturday, 10:00 AM – 7:00 PM EST</p></div>
+            <div class="contact-page__detail"><h2>WhatsApp Concierge</h2><p>Message us directly for private viewing appointments, diamond comparisons, ring sizing, or custom orders.</p><a class="button button--outline" href="https://wa.me/17345783417" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></div>
           </aside>
           <form class="contact-page__form" onsubmit="event.preventDefault(); document.getElementById('PreviewContactMsg').hidden = false; this.reset();">
-            <div class="contact-page__form-heading"><h2>Send us a message</h2><p>Share your inquiry regarding sizing, styling, gifting, or an existing order.</p></div>
-            <p id="PreviewContactMsg" class="form-status--success" role="status" hidden>Thank you for reaching out to RADHYA GEMS. Our concierge team will respond shortly.</p>
+            <div class="contact-page__form-heading"><h2>Book an appointment or send a note</h2><p>Share your preferred date for a studio visit in Canton, Michigan, or ask about any piece, diamond cut, or ring size.</p></div>
+            <p id="PreviewContactMsg" class="form-status--success" role="status" hidden>Thank you for reaching out to RADHYA GEMS. Hitesh Mangukiya &amp; our concierge team will respond shortly.</p>
             <div class="contact-page__form-grid">
               <label for="DemoName">Full name *<input id="DemoName" name="name" type="text" required></label>
               <label for="DemoEmail">Email address *<input id="DemoEmail" name="email" type="email" required></label>
-              <label for="DemoPhone">Phone number<input id="DemoPhone" name="phone" type="tel"></label>
-              <label for="DemoSubject">Subject<input id="DemoSubject" name="subject" type="text" placeholder="Sizing, gift order, bespoke request"></label>
+              <label for="DemoPhone">Phone number<input id="DemoPhone" name="phone" type="tel" placeholder="+1 (734) 578-3417"></label>
+              <label for="DemoSubject">Inquiry / Consultation Type<input id="DemoSubject" name="subject" type="text" placeholder="Private appointment, custom ring, sizing"></label>
               <label class="contact-page__message" for="DemoMessage">Your message *<textarea id="DemoMessage" name="body" rows="6" required></textarea></label>
             </div>
-            <button class="button button--primary" type="submit">Send message</button>
+            <button class="button button--primary" type="submit">Send inquiry</button>
           </form>
         </div>
       </section>

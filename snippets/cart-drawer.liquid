@@ -39,7 +39,13 @@
       {% else %}
         <ul class="cart-lines">
           {% for item in cart.items %}
-            <li class="cart-line" data-line-key="{{ item.key }}">
+            {% liquid
+              assign item_max_qty = 10
+              if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+                assign item_max_qty = item.variant.inventory_quantity | at_least: item.quantity
+              endif
+            %}
+            <li class="cart-line" data-line-key="{{ item.key }}" data-variant-id="{{ item.variant_id }}" data-max-qty="{{ item_max_qty }}">
               <a href="{{ item.url }}" class="cart-line__image">
                 {% if item.image %}
                   {% assign cart_image_alt = item.image.alt | default: item.product.title %}
@@ -74,10 +80,12 @@
                     type="number"
                     value="{{ item.quantity }}"
                     min="0"
+                    max="{{ item_max_qty }}"
                     inputmode="numeric"
                     aria-label="{{ 'products.product.quantity' | t }}"
                     data-cart-qty-input
                     data-line-key="{{ item.key }}"
+                    data-max-qty="{{ item_max_qty }}"
                   >
                   <button
                     type="button"
@@ -85,6 +93,8 @@
                     data-cart-qty-step="1"
                     data-line-key="{{ item.key }}"
                     data-current-qty="{{ item.quantity }}"
+                    data-max-qty="{{ item_max_qty }}"
+                    {% if item.quantity >= item_max_qty %}disabled{% endif %}
                     aria-label="{{ 'accessibility.increase_quantity' | t }}"
                   >{% render 'icon', name: 'plus' %}</button>
                 </div>

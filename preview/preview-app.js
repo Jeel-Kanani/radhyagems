@@ -50,12 +50,7 @@
 
   const crestMarkup = `
     <span class="radhya-brand-lockup">
-      <svg class="radhya-crest" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M20 3 27 11 20 19 13 11Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-        <path d="M13 11 6 19 20 36 34 19 27 11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-        <path d="M6 19h28M13 11l7 25 7-25" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.72"/>
-        <circle cx="20" cy="11" r="1.4" fill="currentColor"/>
-      </svg>
+      <img src="images/logo.jpeg" alt="RADHYA GEMS" class="radhya-logo-img" width="160" height="160">
       <span class="radhya-brand-text">
         <span class="radhya-brand-name">RADHYA GEMS</span>
         <span class="radhya-brand-sub">Natural &amp; Lab-Grown Diamonds</span>
@@ -98,11 +93,13 @@
     if (!document.querySelector('.whatsapp-fab')) {
       const fab = document.createElement('a');
       fab.className = 'whatsapp-fab';
-      fab.href = 'contact.html';
-      fab.setAttribute('aria-label', 'Concierge Assistance');
+      fab.href = 'https://wa.me/17345783417';
+      fab.target = '_blank';
+      fab.rel = 'noopener noreferrer';
+      fab.setAttribute('aria-label', 'WhatsApp Concierge');
       fab.innerHTML = `
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 21l4.8-1.2A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-        <span>Concierge</span>`;
+        <span>WhatsApp</span>`;
       document.body.append(fab);
     }
   };
@@ -439,7 +436,10 @@
       return;
     }
 
-    content.innerHTML = `<ul class="cart-lines">${cart.items.map((item, idx) => `
+    content.innerHTML = `<ul class="cart-lines">${cart.items.map((item, idx) => {
+      const prod = (window.demoProducts || []).find((p) => p.handle === item.handle);
+      const maxStock = prod?.stock || 10;
+      return `
       <li class="cart-line">
         <a href="product.html?handle=${encodeURIComponent(item.handle)}" class="cart-line__image"><img src="${item.image}" alt="${item.title}"></a>
         <div class="cart-line__details">
@@ -451,28 +451,46 @@
           <span class="cart-line__price">${formatMoney(item.price * item.quantity)}</span>
           <div class="quantity-stepper">
             <button type="button" class="quantity-stepper__btn" data-preview-qty-idx="${idx}" data-preview-step="-1" aria-label="Decrease quantity">−</button>
-            <input type="number" value="${item.quantity}" min="1" readonly aria-label="Quantity">
-            <button type="button" class="quantity-stepper__btn" data-preview-qty-idx="${idx}" data-preview-step="1" aria-label="Increase quantity">+</button>
+            <input type="number" value="${item.quantity}" min="1" max="${maxStock}" readonly aria-label="Quantity">
+            <button type="button" class="quantity-stepper__btn" data-preview-qty-idx="${idx}" data-preview-step="1" ${item.quantity >= maxStock ? 'disabled' : ''} aria-label="Increase quantity">+</button>
           </div>
         </div>
-      </li>`).join('')}</ul>`;
+      </li>`;
+    }).join('')}</ul>`;
+    document.dispatchEvent(new CustomEvent('radhya:preview-cart-updated'));
+  };
+
+  const getVariantInCart = (handle, variant) => {
+    const cart = loadCart();
+    const item = cart.items.find((i) => i.handle === handle && i.variant === variant);
+    return item ? Number(item.quantity || 0) : 0;
   };
 
   const addItem = (handle, variant, quantity = 1) => {
     const products = window.demoProducts || [];
     const product = products.find((p) => p.handle === handle) || products[0];
-    if (!product) return;
+    if (!product) return { added: 0, maxReached: true };
+    const maxStock = product.stock || 10;
     const opt = getOptionSet(product.category);
     const chosenVariant = variant || `${opt.values[0]} · ${product.purity} · ${product.material}`;
     const cart = loadCart();
     const existing = cart.items.find((i) => i.handle === product.handle && i.variant === chosenVariant);
-    if (existing) existing.quantity += Number(quantity);
-    else cart.items.push({ handle: product.handle, title: product.title, price: product.price, image: product.image, variant: chosenVariant, quantity: Number(quantity) });
+    const currentQty = existing ? Number(existing.quantity || 0) : 0;
+    const remaining = Math.max(0, maxStock - currentQty);
+    const status = document.querySelector('[data-cart-status]');
+    if (remaining <= 0) {
+      if (status) status.textContent = `Maximum available stock (${maxStock}) already in your bag.`;
+      document.getElementById('CartDrawer')?.showModal?.();
+      return { added: 0, maxReached: true };
+    }
+    const toAdd = Math.min(remaining, Math.max(1, Number(quantity || 1)));
+    if (existing) existing.quantity += toAdd;
+    else cart.items.push({ handle: product.handle, title: product.title, price: product.price, image: product.image, variant: chosenVariant, quantity: toAdd });
     saveCart(cart);
     renderCart();
-    const status = document.querySelector('[data-cart-status]');
-    if (status) status.textContent = 'Added to your bag.';
+    if (status) status.textContent = toAdd < Number(quantity) ? `Added ${toAdd} (maximum ${maxStock} available in stock).` : 'Added to your bag.';
     document.getElementById('CartDrawer')?.showModal?.();
+    return { added: toAdd, maxReached: currentQty + toAdd >= maxStock };
   };
 
   const recordRecent = (handle) => {
@@ -495,7 +513,7 @@
     } catch { return []; }
   };
 
-  window.previewStore = { addItem, renderCart, renderWishlist, renderCard, formatMoney, getOptionSet, recordRecent, getRecentProducts };
+  window.previewStore = { addItem, getVariantInCart, renderCart, renderWishlist, renderCard, formatMoney, getOptionSet, recordRecent, getRecentProducts };
 
   enhanceChrome();
   ensureModals();
@@ -948,11 +966,20 @@
       const cart = loadCart();
       const idx = Number(stepBtn.dataset.previewQtyIdx);
       const step = Number(stepBtn.dataset.previewStep);
+      const status = document.querySelector('[data-cart-status]');
       if (cart.items[idx]) {
-        cart.items[idx].quantity += step;
+        const prod = (window.demoProducts || []).find((p) => p.handle === cart.items[idx].handle);
+        const maxStock = prod?.stock || 10;
+        const rawNext = cart.items[idx].quantity + step;
+        if (rawNext > maxStock) {
+          if (status) status.textContent = `Maximum available stock (${maxStock}) reached.`;
+          return;
+        }
+        cart.items[idx].quantity = rawNext;
         if (cart.items[idx].quantity <= 0) cart.items.splice(idx, 1);
         saveCart(cart);
         renderCart();
+        if (status) status.textContent = '';
       }
       return;
     }

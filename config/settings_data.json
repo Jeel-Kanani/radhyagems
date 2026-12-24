@@ -22,10 +22,11 @@
     "cart_enable_note": true,
     "enable_wishlist": true,
     "predictive_search_enabled": true,
+    "whatsapp_number": "17345783417",
     "whatsapp_enable_floating": true,
     "enable_virtual_tryon": true,
-    "type_header_font": "baskervville_n4",
-    "type_body_font": "assistant_n4",
+    "type_header_font": "playfair_display_n4",
+    "type_body_font": "dm_sans_n4",
     "content_for_index": []
   },
   "presets": {}

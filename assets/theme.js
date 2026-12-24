@@ -80,13 +80,37 @@
     });
   };
 
-  const buildQuantityStepper = (qty, lineKey, inputId) => {
+  const DEFAULT_JEWELLERY_MAX_QTY = 10;
+  const variantMaxMap = new Map();
+  let cartQtyByVariant = new Map();
+
+  const isTrackedDeny = (v) => v && v.inventory_management === 'shopify' && v.inventory_policy === 'deny';
+
+  const getVariantStockLimit = (v) => {
+    if (!v) return 0;
+    if (isTrackedDeny(v)) return Math.max(0, Number(v.inventory_quantity || 0));
+    const cached = variantMaxMap.get(Number(v.id));
+    if (typeof cached === 'number') return cached;
+    return v.available ? DEFAULT_JEWELLERY_MAX_QTY : 0;
+  };
+
+  const syncDomMaxCache = () => {
+    document.querySelectorAll('[data-variant-id][data-max-qty]').forEach((el) => {
+      const id = Number(el.dataset.variantId);
+      const maxVal = Number(el.dataset.maxQty);
+      if (id > 0 && Number.isFinite(maxVal) && maxVal > 0) variantMaxMap.set(id, maxVal);
+    });
+  };
+
+  const buildQuantityStepper = (qty, lineKey, inputId, maxQty = DEFAULT_JEWELLERY_MAX_QTY) => {
+    const safeMax = Math.max(qty, Number(maxQty) || DEFAULT_JEWELLERY_MAX_QTY);
     const wrap = createEl('div', 'quantity-stepper');
     const dec = createEl('button', 'quantity-stepper__btn');
     dec.type = 'button';
     dec.dataset.cartQtyStep = '-1';
     dec.dataset.lineKey = lineKey;
     dec.dataset.currentQty = String(qty);
+    dec.disabled = qty <= 0;
     dec.setAttribute('aria-label', strings.decreaseQuantity || 'Decrease quantity');
     dec.textContent = '−';
 
@@ -95,9 +119,11 @@
     input.type = 'number';
     input.value = String(qty);
     input.min = '0';
+    input.max = String(safeMax);
     input.inputMode = 'numeric';
     input.dataset.cartQtyInput = '';
     input.dataset.lineKey = lineKey;
+    input.dataset.maxQty = String(safeMax);
     input.setAttribute('aria-label', strings.quantity || 'Quantity');
 
     const inc = createEl('button', 'quantity-stepper__btn');
@@ -105,6 +131,8 @@
     inc.dataset.cartQtyStep = '1';
     inc.dataset.lineKey = lineKey;
     inc.dataset.currentQty = String(qty);
+    inc.dataset.maxQty = String(safeMax);
+    inc.disabled = qty >= safeMax;
     inc.setAttribute('aria-label', strings.increaseQuantity || 'Increase quantity');
     inc.textContent = '+';
 
@@ -113,6 +141,12 @@
   };
 
   const renderCartDrawer = (cart) => {
+    syncDomMaxCache();
+    cartQtyByVariant = new Map();
+    (cart.items || []).forEach((it) => {
+      const vid = Number(it.variant_id);
+      if (vid > 0) cartQtyByVariant.set(vid, Number(it.quantity || 0));
+    });
     updateCartCount(cart.item_count);
     updateShippingBars(cart.total_price);
 
@@ -129,56 +163,62 @@
     }
 
     const cartContent = document.querySelector('[data-cart-content]');
-    if (!cartContent) return;
-    cartContent.replaceChildren();
+    if (cartContent) {
+      cartContent.replaceChildren();
 
-    if (cart.items.length === 0) {
-      const emptyWrap = createEl('div', 'cart-drawer__empty');
-      emptyWrap.append(createEl('p', '', strings.emptyCart || 'Your bag is currently empty.'));
-      const explore = createEl('a', 'button button--outline', 'Explore the collection');
-      explore.href = '/collections/all';
-      emptyWrap.append(explore);
-      cartContent.append(emptyWrap);
-      return;
+      if (cart.items.length === 0) {
+        const emptyWrap = createEl('div', 'cart-drawer__empty');
+        emptyWrap.append(createEl('p', '', strings.emptyCart || 'Your bag is currently empty.'));
+        const explore = createEl('a', 'button button--outline', 'Explore the collection');
+        explore.href = '/collections/all';
+        emptyWrap.append(explore);
+        cartContent.append(emptyWrap);
+      } else {
+        const list = createEl('ul', 'cart-lines');
+        cart.items.forEach((item, index) => {
+          const vid = Number(item.variant_id);
+          const knownMax = variantMaxMap.get(vid) ?? DEFAULT_JEWELLERY_MAX_QTY;
+          const line = createEl('li', 'cart-line');
+          line.dataset.lineKey = item.key;
+          line.dataset.variantId = String(vid);
+          line.dataset.maxQty = String(Math.max(item.quantity, knownMax));
+
+          const imageLink = createEl('a', 'cart-line__image');
+          imageLink.href = item.url;
+          if (item.image) {
+            const img = createEl('img');
+            img.src = item.image;
+            img.alt = item.product_title;
+            img.loading = 'lazy';
+            imageLink.append(img);
+          }
+
+          const details = createEl('div', 'cart-line__details');
+          const top = createEl('div', 'cart-line__top');
+          const titleLink = createEl('a', 'cart-line__title', item.product_title);
+          titleLink.href = item.url;
+          const removeBtn = createEl('button', 'icon-button cart-line__remove', '×');
+          removeBtn.type = 'button';
+          removeBtn.dataset.cartRemoveKey = item.key;
+          removeBtn.setAttribute('aria-label', `${strings.remove || 'Remove'} ${item.product_title}`);
+          top.append(titleLink, removeBtn);
+          details.append(top);
+
+          if (item.variant_title && item.variant_title !== 'Default Title') {
+            details.append(createEl('small', '', item.variant_title));
+          }
+          details.append(createEl('span', 'cart-line__price', formatMoney(item.final_line_price)));
+          details.append(buildQuantityStepper(item.quantity, item.key, `DrawerQuantity-${index}`, knownMax));
+
+          line.append(imageLink, details);
+          list.append(line);
+        });
+
+        cartContent.append(list);
+      }
     }
 
-    const list = createEl('ul', 'cart-lines');
-    cart.items.forEach((item, index) => {
-      const line = createEl('li', 'cart-line');
-      line.dataset.lineKey = item.key;
-
-      const imageLink = createEl('a', 'cart-line__image');
-      imageLink.href = item.url;
-      if (item.image) {
-        const img = createEl('img');
-        img.src = item.image;
-        img.alt = item.product_title;
-        img.loading = 'lazy';
-        imageLink.append(img);
-      }
-
-      const details = createEl('div', 'cart-line__details');
-      const top = createEl('div', 'cart-line__top');
-      const titleLink = createEl('a', 'cart-line__title', item.product_title);
-      titleLink.href = item.url;
-      const removeBtn = createEl('button', 'icon-button cart-line__remove', '×');
-      removeBtn.type = 'button';
-      removeBtn.dataset.cartRemoveKey = item.key;
-      removeBtn.setAttribute('aria-label', `${strings.remove || 'Remove'} ${item.product_title}`);
-      top.append(titleLink, removeBtn);
-      details.append(top);
-
-      if (item.variant_title && item.variant_title !== 'Default Title') {
-        details.append(createEl('small', '', item.variant_title));
-      }
-      details.append(createEl('span', 'cart-line__price', formatMoney(item.final_line_price)));
-      details.append(buildQuantityStepper(item.quantity, item.key, `DrawerQuantity-${index}`));
-
-      line.append(imageLink, details);
-      list.append(line);
-    });
-
-    cartContent.append(list);
+    document.dispatchEvent(new CustomEvent('radhya:cart-updated'));
   };
 
   const syncCartPageIfPresent = async () => {
@@ -206,27 +246,56 @@
     return response.json();
   };
 
-  const changeCartLine = async (key, quantity) => {
+  const changeCartLine = async (key, quantity, maxAllowed = null) => {
+    const lineEl = document.querySelector(`.cart-line[data-line-key="${CSS.escape(key)}"]`);
+    const lineMax = maxAllowed || Number(lineEl?.dataset.maxQty || 0) || DEFAULT_JEWELLERY_MAX_QTY;
+    const vid = Number(lineEl?.dataset.variantId || 0);
+    const parsed = Math.max(0, Math.round(Number(quantity) || 0));
+    const capped = parsed > lineMax ? lineMax : parsed;
+    const wasClamped = parsed > lineMax;
+
     const response = await fetch(`${config.cartChangeUrl || '/cart/change'}.js`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ id: key, quantity: Math.max(0, Number(quantity)) })
+      body: JSON.stringify({ id: key, quantity: capped })
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.description || result.message || 'Unable to update bag.');
+    if (!response.ok) {
+      const prevQty = Number(lineEl?.querySelector('[data-cart-qty-input]')?.value || cartQtyByVariant.get(vid) || 0);
+      if (response.status === 422 && vid > 0 && prevQty > 0) variantMaxMap.set(vid, prevQty);
+      const latestCart = await getCart().catch(() => null);
+      if (latestCart) renderCartDrawer(latestCart);
+      await syncCartPageIfPresent();
+      throw new Error(result.description || result.message || 'Unable to update bag.');
+    }
     renderCartDrawer(result);
     await syncCartPageIfPresent();
+    if (wasClamped) setCartStatus(`Maximum available stock (${lineMax}) reached.`);
+    else setCartStatus('');
     return result;
   };
 
   const addToCartForm = async (form) => {
+    const fd = new FormData(form);
+    const vid = Number(fd.get('id') || 0);
     const response = await fetch(`${config.cartAddUrl || '/cart/add'}.js`, {
       method: 'POST',
       headers: { Accept: 'application/json' },
-      body: new FormData(form)
+      body: fd
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.description || result.message || 'Could not add item to bag.');
+    if (!response.ok) {
+      if (response.status === 422 && vid > 0) {
+        const cartNow = await getCart().catch(() => null);
+        if (cartNow) {
+          renderCartDrawer(cartNow);
+          const inBag = cartQtyByVariant.get(vid) || 0;
+          if (inBag > 0) variantMaxMap.set(vid, inBag);
+          document.dispatchEvent(new CustomEvent('radhya:cart-updated'));
+        }
+      }
+      throw new Error(result.description || result.message || 'Could not add item to bag.');
+    }
     const cart = await getCart();
     renderCartDrawer(cart);
     await syncCartPageIfPresent();
@@ -351,6 +420,66 @@
       return;
     }
 
+    variants.forEach((v) => {
+      if (isTrackedDeny(v)) variantMaxMap.set(Number(v.id), Math.max(0, Number(v.inventory_quantity || 0)));
+    });
+
+    let activeVariant = null;
+
+    const syncStockControls = () => {
+      const qtyStepper = root.querySelector('[data-product-qty-stepper]');
+      const qtyInput = qtyStepper?.querySelector('input[type="number"]');
+      const decBtn = qtyStepper?.querySelector('[data-qty-step="-1"]');
+      const incBtn = qtyStepper?.querySelector('[data-qty-step="1"]');
+      const addButton = root.querySelector('[data-add-button]');
+      const stickyButton = root.querySelector('[data-sticky-add]');
+      const availEl = root.querySelector('[data-product-availability]');
+      if (!activeVariant) return;
+
+      const stockLimit = getVariantStockLimit(activeVariant);
+      const inBag = cartQtyByVariant.get(Number(activeVariant.id)) || 0;
+      const remaining = isTrackedDeny(activeVariant)
+        ? Math.max(0, stockLimit - inBag)
+        : Math.max(0, stockLimit - inBag);
+      const canAdd = Boolean(activeVariant.available && remaining > 0);
+      const isLow = Boolean(activeVariant.available && isTrackedDeny(activeVariant) && stockLimit > 0 && stockLimit <= 5);
+
+      if (qtyInput) {
+        const cap = Math.max(1, remaining);
+        qtyInput.max = String(cap);
+        const cur = Math.max(1, Math.min(cap, Math.round(Number(qtyInput.value) || 1)));
+        qtyInput.value = String(cur);
+        if (decBtn) decBtn.disabled = !canAdd || cur <= 1;
+        if (incBtn) incBtn.disabled = !canAdd || cur >= cap;
+      }
+
+      if (availEl) {
+        availEl.classList.remove('is-out', 'is-low');
+        if (!activeVariant.available) {
+          availEl.textContent = strings.outOfStock || 'Currently out of stock';
+          availEl.classList.add('is-out');
+        } else if (remaining <= 0) {
+          availEl.textContent = `All available pieces (${inBag}) are already in your bag`;
+          availEl.classList.add('is-low');
+        } else if (isLow && inBag > 0) {
+          availEl.textContent = `Only ${stockLimit} left in stock (${inBag} in bag · ${remaining} more available)`;
+          availEl.classList.add('is-low');
+        } else if (isLow) {
+          availEl.textContent = `Only ${stockLimit} left in stock — ready to dispatch`;
+          availEl.classList.add('is-low');
+        } else {
+          availEl.textContent = strings.inStock || 'In stock — ready to dispatch';
+        }
+      }
+
+      [addButton, stickyButton].filter(Boolean).forEach((btn) => {
+        btn.disabled = !canAdd;
+        if (!activeVariant.available) btn.textContent = strings.soldOut || 'Sold out';
+        else if (remaining <= 0) btn.textContent = 'Max in bag';
+        else btn.textContent = strings.addToCart || 'Add to bag';
+      });
+    };
+
     const syncOptionUI = () => {
       const selectedOptions = selects.map((s) => s.value);
       selects.forEach((select, optIdx) => {
@@ -403,6 +532,7 @@
       const stickyVariant = root.querySelector('[data-sticky-variant]');
 
       if (!variant) {
+        activeVariant = null;
         [addButton, stickyButton].filter(Boolean).forEach((btn) => {
           btn.disabled = true;
           btn.textContent = strings.unavailable || 'Unavailable';
@@ -447,6 +577,8 @@
         }
       }
 
+      activeVariant = variant;
+
       if (availEl) {
         availEl.textContent = variant.available ? (strings.inStock || 'In stock — ready to dispatch') : (strings.outOfStock || 'Currently out of stock');
         availEl.classList.toggle('is-out', !variant.available);
@@ -456,6 +588,8 @@
         btn.disabled = !variant.available;
         btn.textContent = variant.available ? (strings.addToCart || 'Add to bag') : (strings.soldOut || 'Sold out');
       });
+
+      syncStockControls();
 
       const tryOnBtn = root.querySelector('[data-open-tryon]');
       const qvImg = root.querySelector('[data-qv-image]');
@@ -490,6 +624,16 @@
     });
 
     selects.forEach((select) => select.addEventListener('change', () => updateVariant(Number(select.dataset.optionIndex))));
+    const qtyInputEl = root.querySelector('[data-product-qty-stepper] input[type="number"]');
+    qtyInputEl?.addEventListener('change', syncStockControls);
+    qtyInputEl?.addEventListener('input', () => {
+      const cap = Math.max(1, Number(qtyInputEl.max) || DEFAULT_JEWELLERY_MAX_QTY);
+      const val = Math.round(Number(qtyInputEl.value) || 1);
+      if (val > cap) qtyInputEl.value = String(cap);
+      else if (val < 1) qtyInputEl.value = '1';
+      syncStockControls();
+    });
+    document.addEventListener('radhya:cart-updated', syncStockControls);
     updateVariant();
   };
 
@@ -566,6 +710,7 @@
       if (product.options && !(product.variants.length === 1 && product.variants[0].title === 'Default Title')) {
         const optionsWrap = createEl('div', 'product-options');
         product.options.forEach((opt, optIdx) => {
+          const isSizeOpt = /size|length|ring/i.test(opt.name || '');
           const group = createEl('fieldset', 'product-option-group');
           group.dataset.optionIndex = String(optIdx);
           const header = createEl('div', 'product-option-group__header');
@@ -574,29 +719,37 @@
           selLabel.dataset.optionSelectedLabel = '';
           legend.append(selLabel);
           header.append(legend);
+          if (isSizeOpt) {
+            const sgBtn = createEl('button', 'text-button product-size-guide-btn', 'Size guide');
+            sgBtn.type = 'button';
+            sgBtn.dataset.openSizeGuide = '';
+            header.append(sgBtn);
+          }
           group.append(header);
 
           const pillsWrap = createEl('div', 'product-option-pills');
-          const select = createEl('select', 'product-option-select visually-hidden');
+          const select = createEl('select', `product-option-select${isSizeOpt ? '' : ' visually-hidden'}`);
           select.dataset.productOption = '';
           select.dataset.optionIndex = String(optIdx);
 
           opt.values.forEach((val) => {
             const isSel = (firstVariant.options[optIdx] || opt.values[0]) === val;
-            const swatchHex = getOptionSwatch(opt.name, val);
-            const pill = createEl('button', `option-pill${swatchHex ? ' option-pill--swatch' : ''}${isSel ? ' is-selected' : ''}`, swatchHex ? '' : val);
-            pill.type = 'button';
-            pill.dataset.optionPill = '';
-            pill.dataset.optionIndex = String(optIdx);
-            pill.dataset.optionValue = val;
-            pill.setAttribute('aria-pressed', String(isSel));
-            if (swatchHex) {
-              pill.style.setProperty('--swatch-color', swatchHex);
-              const dot = createEl('span', 'option-pill__dot');
-              dot.setAttribute('aria-hidden', 'true');
-              pill.append(dot, createEl('span', '', val));
+            if (!isSizeOpt) {
+              const swatchHex = getOptionSwatch(opt.name, val);
+              const pill = createEl('button', `option-pill${swatchHex ? ' option-pill--swatch' : ''}${isSel ? ' is-selected' : ''}`, swatchHex ? '' : val);
+              pill.type = 'button';
+              pill.dataset.optionPill = '';
+              pill.dataset.optionIndex = String(optIdx);
+              pill.dataset.optionValue = val;
+              pill.setAttribute('aria-pressed', String(isSel));
+              if (swatchHex) {
+                pill.style.setProperty('--swatch-color', swatchHex);
+                const dot = createEl('span', 'option-pill__dot');
+                dot.setAttribute('aria-hidden', 'true');
+                pill.append(dot, createEl('span', '', val));
+              }
+              pillsWrap.append(pill);
             }
-            pillsWrap.append(pill);
 
             const optionEl = createEl('option', '', val);
             optionEl.value = val;
@@ -604,7 +757,8 @@
             select.append(optionEl);
           });
 
-          group.append(pillsWrap, select);
+          if (!isSizeOpt) group.append(pillsWrap);
+          group.append(select);
           optionsWrap.append(group);
         });
         form.append(optionsWrap);
@@ -822,8 +976,12 @@
     if (prodQtyStep) {
       const input = prodQtyStep.closest('[data-product-qty-stepper]')?.querySelector('input[type="number"]');
       if (input) {
-        const next = Math.max(1, Number(input.value || 1) + Number(prodQtyStep.dataset.qtyStep));
+        const maxCap = Math.max(1, Number(input.max) || DEFAULT_JEWELLERY_MAX_QTY);
+        const cur = Number(input.value || 1);
+        const delta = Number(prodQtyStep.dataset.qtyStep);
+        const next = Math.max(1, Math.min(maxCap, cur + delta));
         input.value = String(next);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
       }
       return;
     }
@@ -831,8 +989,9 @@
     const cartQtyStep = event.target.closest('[data-cart-qty-step]');
     if (cartQtyStep) {
       const key = cartQtyStep.dataset.lineKey;
-      const next = Math.max(0, Number(cartQtyStep.dataset.currentQty || 1) + Number(cartQtyStep.dataset.cartQtyStep));
-      changeCartLine(key, next).catch((err) => setCartStatus(err.message));
+      const lineMax = Number(cartQtyStep.dataset.maxQty || 0) || DEFAULT_JEWELLERY_MAX_QTY;
+      const next = Math.max(0, Math.min(lineMax, Number(cartQtyStep.dataset.currentQty || 1) + Number(cartQtyStep.dataset.cartQtyStep)));
+      changeCartLine(key, next, lineMax).catch((err) => setCartStatus(err.message));
       return;
     }
 

@@ -7,9 +7,14 @@
     <meta name="theme-color" content="{{ settings.color_background }}">
     <link rel="canonical" href="{{ canonical_url }}">
     {% if settings.favicon != blank %}
-      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="icon" type="image/png" sizes="32x32" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="icon" type="image/png" sizes="192x192" href="{{ settings.favicon | image_url: width: 192, height: 192 }}">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
     {% else %}
-      <link rel="icon" type="image/jpeg" href="{{ 'logo.jpeg' | asset_url }}">
+      <link rel="shortcut icon" type="image/png" href="{{ 'favicon-32x32.png' | asset_url }}">
+      <link rel="icon" type="image/png" sizes="32x32" href="{{ 'favicon-32x32.png' | asset_url }}">
+      <link rel="icon" type="image/png" sizes="192x192" href="{{ 'favicon.png' | asset_url }}">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ 'apple-touch-icon.png' | asset_url }}">
     {% endif %}
     <title>
       {{ page_title }}
@@ -17,16 +22,80 @@
       {%- if current_page != 1 %} – Page {{ current_page }}{% endif -%}
       {%- unless page_title contains brand_name %} – {{ brand_name }}{% endunless -%}
     </title>
-    {% if page_description != blank %}
-      <meta name="description" content="{{ page_description | escape }}">
-    {% endif %}
+    {% assign default_meta_desc = 'Discover exceptional natural and lab-grown diamond jewelry at RADHYA GEMS. Handcrafted engagement rings, wedding bands, necklaces, earrings, pendants and bracelets in 10K, 14K & 18K solid gold, sterling silver and platinum.' %}
+    {% assign meta_desc = page_description | default: default_meta_desc %}
+    <meta name="description" content="{{ meta_desc | escape }}">
+    <meta property="og:site_name" content="{{ brand_name | escape }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ page_title | default: brand_name | escape }}">
+    <meta property="og:type" content="{% if template.name == 'product' %}product{% else %}website{% endif %}">
+    <meta property="og:description" content="{{ meta_desc | escape }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page_title | default: brand_name | escape }}">
+    <meta name="twitter:description" content="{{ meta_desc | escape }}">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": {{ brand_name | json }},
+        "url": {{ shop.url | json }},
+        "logo": {{ 'favicon.png' | asset_url | prepend: 'https:' | json }},
+        "description": {{ default_meta_desc | json }},
+        "email": "Radhyagems.contact@gmail.com",
+        "telephone": "+1-734-578-3417",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "840 N Haggerty Rd",
+          "addressLocality": "Canton",
+          "addressRegion": "MI",
+          "postalCode": "48187",
+          "addressCountry": "US"
+        }
+      }
+    </script>
+    <script>
+      try {
+        var cur = window.localStorage.getItem('buckscc_customer_currency');
+        if (!cur || cur === '"INR"') {
+          window.localStorage.setItem('buckscc_customer_currency', JSON.stringify('USD'));
+        }
+      } catch (e) {}
+    </script>
     {{ content_for_header }}
     {% style %}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      @font-face {
+        font-family: 'Libre Caslon Display';
+        src: url({{ 'libre-caslon-display.woff2' | asset_url }}) format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Montserrat';
+        src: url({{ 'montserrat-400.woff2' | asset_url }}) format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Montserrat';
+        src: url({{ 'montserrat-500.woff2' | asset_url }}) format('woff2');
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Montserrat';
+        src: url({{ 'montserrat-600.woff2' | asset_url }}) format('woff2');
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
       :root {
-        --font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
-        --font-heading: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --font-body: 'Montserrat', {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-heading: 'Libre Caslon Display', {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --color-ink: {{ settings.color_text }};
         --color-background: {{ settings.color_background }};
         --color-surface: {{ settings.color_surface }};

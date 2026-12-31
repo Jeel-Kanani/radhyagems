@@ -32,6 +32,8 @@
 
     {% unless card_product.available %}
       <span class="product-card__badge">{{ 'products.product.sold_out' | t }}</span>
+    {% elsif card_price > 0 %}
+      <span class="product-card__badge product-card__badge--sale">Save 25%</span>
     {% elsif discount_pct > 0 %}
       <span class="product-card__badge product-card__badge--sale">Save {{ discount_pct }}%</span>
     {% elsif tags_down contains 'limited' %}

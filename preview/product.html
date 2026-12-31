@@ -8,7 +8,7 @@
     <title>Jewellery Piece — RADHYA GEMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/base.css">
     <script src="../assets/luxury-motion.js" defer></script>
     <script src="demo-products.js?v=4" defer></script>
@@ -21,8 +21,8 @@
         --color-surface: #f1eae0;
         --color-accent: #9b7549;
         --page-width: 1360px;
-        --font-heading: "Cormorant Garamond", Georgia, serif;
-        --font-body: "Plus Jakarta Sans", -apple-system, sans-serif;
+        --font-heading: "Libre Caslon Display", Georgia, serif;
+        --font-body: "Montserrat", -apple-system, sans-serif;
       }
     </style>
   </head>
@@ -102,9 +102,6 @@
         <div class="product-info">
           <div class="product-info__top-meta">
             <p class="eyebrow" data-product-category>Rings</p>
-            <button type="button" class="text-button product-tryon-trigger" data-open-tryon data-tryon-title="Jewellery Piece" data-tryon-type="rings" data-tryon-image="images/diamond-ring.jpg">
-              <span>Virtual try-on</span>
-            </button>
           </div>
 
           <h1 data-product-title>Lumière 18K Solitaire Ring</h1>
@@ -115,35 +112,33 @@
           <form class="product-form" data-demo-product-form>
             <fieldset class="product-option-group">
               <div class="product-option-group__header">
-                <legend>Metal Color: <strong data-demo-color-label>Yellow Gold</strong></legend>
-              </div>
-              <div class="product-option-pills" data-demo-color-pills></div>
-            </fieldset>
-
-            <fieldset class="product-option-group">
-              <div class="product-option-group__header">
                 <legend>Metal Purity: <strong data-demo-purity-label>18K (750)</strong></legend>
               </div>
               <div class="product-option-pills" data-demo-purity-pills></div>
             </fieldset>
 
-            <fieldset class="product-option-group">
+            <fieldset class="product-option-group product-option-group--divided">
               <div class="product-option-group__header">
-                <legend><span data-demo-option-label>Ring size</span>: <strong data-demo-option-value></strong></legend>
-                <button type="button" class="text-button product-size-guide-btn" data-open-size-guide>Size guide</button>
+                <legend>Gold Colour: <strong data-demo-color-label>Yellow Gold</strong></legend>
               </div>
-              <select class="product-option-select" data-demo-option-select aria-label="Select size"></select>
+              <div class="product-option-swatches" data-demo-color-pills></div>
             </fieldset>
 
-            <details class="product-custom-note">
-              <summary>Add custom engraving, sizing request, or gift message (optional)</summary>
-              <div class="product-custom-note__fields">
-                <label for="PreviewCustomNote">
-                  <span>Engraving / Sizing Note</span>
-                  <input id="PreviewCustomNote" type="text" placeholder="e.g., Initials R & K, or custom 17 in length">
-                </label>
+            <fieldset class="product-option-group" data-demo-size-group>
+              <div class="product-option-group__header">
+                <legend><span data-demo-option-label>Ring size</span>: <strong data-demo-option-value></strong></legend>
               </div>
-            </details>
+              <select class="product-option-select product-option-select--compact" data-demo-option-select aria-label="Select size"></select>
+              <div class="product-option-pills" data-demo-option-pills hidden></div>
+              <button type="button" class="product-size-help-link" data-open-size-guide data-demo-size-help>Need help finding your size? <span aria-hidden="true">→</span></button>
+            </fieldset>
+
+            <div class="product-engraving-field">
+              <label class="product-engraving-field__label" for="PreviewCustomNote">
+                Personalised Engraving <span>Optional</span>
+              </label>
+              <input id="PreviewCustomNote" type="text" placeholder="Add a personalised message">
+            </div>
 
             <div class="product-form__purchase-row">
               <div class="product-form__quantity">

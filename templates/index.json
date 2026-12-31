@@ -15,7 +15,7 @@
         "video0": {
           "type": "video",
           "settings": {
-            "video_asset": "hero-motion-00.mp4",
+            "video_asset": "hero-gemini.mp4",
             "mobile_video_asset": "",
             "poster_asset": "hero-jewelry.jpg"
           }
@@ -27,7 +27,7 @@
       "settings": {
         "eyebrow": "THE ATELIER EDIT",
         "heading": "Elegance in every detail",
-        "text": "<p>Heritage Indian artistry meets effortless global silhouettes — crafted to celebrate milestones and everyday rituals.</p>",
+        "text": "<p>Timeless fine craftsmanship meets effortless global silhouettes — crafted to celebrate milestones and everyday rituals.</p>",
         "button_label": "SHOP COLLECTION",
         "button_link": "shopify://collections/all",
         "secondary_button_label": "EXPLORE OUR STORY",
@@ -279,7 +279,7 @@
           "settings": {
             "tag": "Wedding",
             "title": "Wedding & Bridal",
-            "subtitle": "Heritage polki, kundan & statement chokers",
+            "subtitle": "Diamond tennis necklaces, bands & bridal suites",
             "collection": "necklaces",
             "image_asset": "bridal-heritage.jpg",
             "link": "shopify://collections/necklaces"
@@ -301,7 +301,7 @@
           "settings": {
             "tag": "Everyday",
             "title": "Everyday Fine",
-            "subtitle": "Lightweight chains, hoops & pearls",
+            "subtitle": "Minimalist chains, hoops & bracelets",
             "collection": "earrings",
             "image_asset": "everyday-luxury.jpg",
             "link": "shopify://collections/all"
@@ -408,7 +408,7 @@
       "settings": {
         "eyebrow": "360° Interactive Atelier",
         "heading": "Precision-cut radiance from every angle",
-        "text": "<p>Inspired by heritage Indian karigari and international high-jewellery architecture. Drag the 3D solitaire to inspect its form across yellow gold, rose gold, and platinum finishes.</p>",
+        "text": "<p>Inspired by timeless fine-jewelry artistry and modern high-jewelry architecture. Drag the 3D solitaire to inspect its form across yellow gold, rose gold, and platinum finishes.</p>",
         "button_label": "Explore rings & solitaires",
         "button_link": "shopify://collections/rings"
       }
@@ -465,8 +465,8 @@
         "image_asset": "gift-atelier.jpg",
         "layout": "image-first",
         "eyebrow": "Why Radhya Gems",
-        "heading": "A point of view, in every detail",
-        "text": "<p>RADHYA GEMS brings together traditional Indian craftsmanship and quiet international elegance — offering transparent pricing, thoughtful gift presentation, and personal concierge support across India and worldwide.</p>",
+        "heading": "Timeless Luxury. Made for Your Story.",
+        "text": "<p>At RADHYA GEMS, we believe every diamond tells a story. Discover exceptional natural and lab-grown diamond jewelry, where modern American elegance meets timeless craftsmanship. From bespoke engagement rings to everyday fine jewelry, we bring you exceptional quality, transparent pricing, luxurious packaging, and personalized service across the United States and worldwide.</p>",
         "button_label": "OUR STORY",
         "button_link": "shopify://pages/about"
       }
@@ -477,16 +477,16 @@
         "quote1": {
           "type": "quote",
           "settings": {
-            "quote": "<p>The craftsmanship and finish feel extraordinary. My bridal choker and everyday chain arrived in the most thoughtful velvet keepsake box.</p>",
-            "name": "Ananya M. · Mumbai",
-            "piece": "Heritage Bridal & Layering Edit"
+            "quote": "<p>The craftsmanship and finish feel extraordinary. My solitaire ring and everyday chain arrived in the most thoughtful velvet keepsake box.</p>",
+            "name": "Claire D. · Chicago, IL",
+            "piece": "Solitaire & Layering Edit"
           }
         },
         "quote2": {
           "type": "quote",
           "settings": {
             "quote": "<p>Subtle, sculptural, and impossibly comfortable. I wear the Contour Band Ring and Sculpted Hoops every single day.</p>",
-            "name": "Meera K. · London",
+            "name": "Sophia K. · London, UK",
             "piece": "Contour Band & Gold Hoops"
           }
         },
@@ -494,7 +494,7 @@
           "type": "quote",
           "settings": {
             "quote": "<p>The WhatsApp sizing concierge helped me pick the exact chain length for an anniversary gift. Seamless from browsing to unboxing.</p>",
-            "name": "Rohan S. · Bengaluru",
+            "name": "Daniel R. · Toronto, CA",
             "piece": "18K Solitaire & Gift Atelier"
           }
         }

@@ -163,7 +163,7 @@
         "type": "text",
         "id": "delivery_estimate_domestic",
         "label": "Domestic delivery estimate copy",
-        "default": "Insured dispatch in 2–4 business days across India."
+        "default": "Insured dispatch in 2–4 business days across the US."
       },
       {
         "type": "text",

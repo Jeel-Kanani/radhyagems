@@ -29,15 +29,21 @@
       endif
     endfor
   endif
+  assign flat_orig_price = display_price
+  if display_price > 0
+    assign display_price = display_price | times: 75 | divided_by: 100
+    assign compare_price = flat_orig_price
+  endif
   assign formatted_price = display_price | money
 %}
 <div class="price{% if compare_price > display_price %} price--sale{% endif %}">
   {% if target.price_varies and product %}
-    <span>{{ 'products.product.from_price' | t: price: formatted_price }}</span>
+    <span>From {{ formatted_price }}</span>
   {% else %}
     <span>{{ formatted_price }}</span>
   {% endif %}
   {% if compare_price > display_price %}
     <s>{{ compare_price | money }}</s>
+    <span class="product-discount-badge">Save 25%</span>
   {% endif %}
 </div>

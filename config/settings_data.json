@@ -11,12 +11,14 @@
   "current": {
     "brand_name": "RADHYA GEMS",
     "logo_width": 176,
+    "type_header_font": "playfair_display_n4",
+    "type_body_font": "montserrat_n4",
     "color_text": "#171310",
     "color_background": "#fbf8f3",
     "color_surface": "#f1eae0",
     "color_accent": "#9b7549",
     "page_width": 1360,
-    "show_country_selector": true,
+    "show_country_selector": false,
     "cart_show_shipping_bar": true,
     "cart_free_shipping_threshold": 150,
     "cart_enable_note": true,
@@ -25,9 +27,14 @@
     "whatsapp_number": "17345783417",
     "whatsapp_enable_floating": true,
     "enable_virtual_tryon": true,
-    "type_header_font": "playfair_display_n4",
-    "type_body_font": "dm_sans_n4",
-    "content_for_index": []
+    "content_for_index": [],
+    "blocks": {
+      "776302416715791028": {
+        "type": "shopify://apps/bucks/blocks/app-embed/4f0a9b06-9da4-4a49-b378-2de9d23a3af3",
+        "disabled": false,
+        "settings": {}
+      }
+    }
   },
   "presets": {}
 }

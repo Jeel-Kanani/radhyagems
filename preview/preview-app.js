@@ -50,7 +50,6 @@
 
   const crestMarkup = `
     <span class="radhya-brand-lockup">
-      <img src="images/logo.jpeg" alt="RADHYA GEMS" class="radhya-logo-img" width="160" height="160">
       <span class="radhya-brand-text">
         <span class="radhya-brand-name">RADHYA GEMS</span>
         <span class="radhya-brand-sub">Natural &amp; Lab-Grown Diamonds</span>
@@ -267,68 +266,6 @@
         </div>`;
       document.body.append(sgEl);
     }
-
-    if (!document.getElementById('VirtualTryOnModal')) {
-      const vtEl = document.createElement('dialog');
-      vtEl.id = 'VirtualTryOnModal';
-      vtEl.className = 'size-guide-modal virtual-tryon-modal';
-      vtEl.setAttribute('aria-labelledby', 'VirtualTryOnTitle');
-      vtEl.dataset.tryonImgHand = 'images/tryon-hand.jpg';
-      vtEl.dataset.tryonImgNeck = 'images/tryon-neck.jpg';
-      vtEl.dataset.tryonImgEar = 'images/tryon-ear.jpg';
-      vtEl.innerHTML = `
-        <div class="size-guide-modal__panel">
-          <div class="size-guide-modal__header">
-            <div><p class="eyebrow">Atelier AR Studio</p><h2 id="VirtualTryOnTitle">Realistic Virtual Try-On</h2></div>
-            <button class="icon-button" type="button" data-close-tryon aria-label="Close">✕</button>
-          </div>
-          <div class="tryon-layout">
-            <div class="tryon-stage">
-              <canvas class="tryon-canvas" data-tryon-canvas width="640" height="640"></canvas>
-              <video class="tryon-camera-feed" data-tryon-video autoplay playsinline muted hidden></video>
-              <div class="tryon-stage__hint">Drag jewellery to position · Pinch/slider to resize · Turn dial to angle</div>
-            </div>
-            <div class="tryon-controls">
-              <p class="tryon-piece-name" data-tryon-piece-name>Selected Piece</p>
-              <div class="tryon-control-group">
-                <span class="eyebrow">1. Studio Model, Live Camera, or Your Photo</span>
-                <div class="tryon-presets">
-                  <button type="button" class="option-pill is-selected" data-tryon-bg="hand">Model Hand (Rings)</button>
-                  <button type="button" class="option-pill" data-tryon-bg="neck">Model Neckline</button>
-                  <button type="button" class="option-pill" data-tryon-bg="ear">Model Portrait (Earrings)</button>
-                </div>
-                <div class="tryon-source-actions">
-                  <button type="button" class="button button--outline" data-tryon-camera-btn>Use Live Camera</button>
-                  <label class="button button--outline tryon-upload-btn">
-                    <span>Upload Photo</span>
-                    <input type="file" accept="image/*" class="visually-hidden" data-tryon-upload>
-                  </label>
-                </div>
-                <p class="tryon-camera-status" data-tryon-camera-status aria-live="polite"></p>
-              </div>
-              <div class="tryon-control-group">
-                <label for="TryOnScale">2. Piece Size</label>
-                <input id="TryOnScale" type="range" min="35" max="175" value="88" data-tryon-scale>
-              </div>
-              <div class="tryon-control-group">
-                <label for="TryOnRotate">3. Tilt &amp; Angle</label>
-                <input id="TryOnRotate" type="range" min="-45" max="45" value="0" data-tryon-rotate>
-              </div>
-              <div class="tryon-control-group">
-                <label class="tryon-toggle-row">
-                  <input type="checkbox" checked data-tryon-remove-bg>
-                  <span>Auto-blend &amp; remove studio background</span>
-                </label>
-              </div>
-              <div class="tryon-footer-actions">
-                <button type="button" class="button button--outline" data-tryon-reset>Reset Position</button>
-                <button type="button" class="button button--primary" data-tryon-download>Save Look PNG</button>
-              </div>
-            </div>
-          </div>
-        </div>`;
-      document.body.append(vtEl);
-    }
   };
 
   const renderCard = (p) => {
@@ -520,281 +457,6 @@
   renderCart();
   renderWishlist();
 
-  // Realistic Virtual Try-On Studio Controller
-  const tryOnDialog = document.getElementById('VirtualTryOnModal');
-  if (tryOnDialog) {
-    const canvas = tryOnDialog.querySelector('[data-tryon-canvas]');
-    const ctx = canvas?.getContext('2d');
-    const videoEl = tryOnDialog.querySelector('[data-tryon-video]');
-    const camStatus = tryOnDialog.querySelector('[data-tryon-camera-status]');
-    const removeBgCheckbox = tryOnDialog.querySelector('[data-tryon-remove-bg]');
-
-    const studioUrls = {
-      hand: tryOnDialog.dataset.tryonImgHand,
-      neck: tryOnDialog.dataset.tryonImgNeck,
-      ear: tryOnDialog.dataset.tryonImgEar
-    };
-    const studioImgs = {};
-    let bgMode = 'hand';
-    let pieceScale = 0.88;
-    let pieceRotate = 0;
-    let pieceX = 315;
-    let pieceY = 265;
-    let pieceRawImg = null;
-    let pieceCutoutCanvas = null;
-    let customBgImg = null;
-    let cameraStream = null;
-    let cameraRaf = null;
-    let dragging = false;
-
-    const getDefaultAnchor = (mode) => {
-      if (mode === 'neck') return { x: 320, y: 315, scale: 0.95 };
-      if (mode === 'ear') return { x: 268, y: 375, scale: 0.65 };
-      return { x: 306, y: 270, scale: 0.72 };
-    };
-
-    const buildCutout = (img) => {
-      if (!img || !img.complete || !img.naturalWidth) return null;
-      const off = document.createElement('canvas');
-      const maxDim = 420;
-      const ratio = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-      off.width = Math.max(1, Math.round(img.naturalWidth * ratio));
-      off.height = Math.max(1, Math.round(img.naturalHeight * ratio));
-      const octx = off.getContext('2d', { willReadFrequently: true });
-      if (!octx) return off;
-      octx.drawImage(img, 0, 0, off.width, off.height);
-
-      if (!removeBgCheckbox?.checked) return off;
-
-      try {
-        const imgData = octx.getImageData(0, 0, off.width, off.height);
-        const d = imgData.data;
-        const sampleAt = (x, y) => {
-          const i = (y * off.width + x) * 4;
-          return [d[i], d[i + 1], d[i + 2]];
-        };
-        const corners = [
-          sampleAt(2, 2),
-          sampleAt(off.width - 3, 2),
-          sampleAt(2, off.height - 3),
-          sampleAt(off.width - 3, off.height - 3)
-        ];
-        const bgR = corners.reduce((s, c) => s + c[0], 0) / 4;
-        const bgG = corners.reduce((s, c) => s + c[1], 0) / 4;
-        const bgB = corners.reduce((s, c) => s + c[2], 0) / 4;
-
-        for (let i = 0; i < d.length; i += 4) {
-          const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
-          if (dist < 26) d[i + 3] = 0;
-          else if (dist < 54) d[i + 3] = Math.round(((dist - 26) / 28) * 255);
-        }
-        octx.putImageData(imgData, 0, 0);
-      } catch {}
-      return off;
-    };
-
-    const loadStudioBg = (mode) => {
-      if (studioImgs[mode]) return studioImgs[mode];
-      const url = studioUrls[mode];
-      if (!url) return null;
-      const img = new Image();
-      img.onload = () => drawTryOn();
-      img.src = url;
-      studioImgs[mode] = img;
-      return img;
-    };
-
-    const stopCamera = () => {
-      if (cameraRaf) {
-        window.cancelAnimationFrame(cameraRaf);
-        cameraRaf = null;
-      }
-      if (cameraStream) {
-        cameraStream.getTracks().forEach((t) => t.stop());
-        cameraStream = null;
-      }
-      if (videoEl) videoEl.srcObject = null;
-      const camBtn = tryOnDialog.querySelector('[data-tryon-camera-btn]');
-      if (camBtn) camBtn.textContent = 'Use Live Camera';
-    };
-
-    const drawCover = (source, sw, sh, dw, dh, mirror = false) => {
-      const ratio = Math.max(dw / sw, dh / sh);
-      const nw = sw * ratio;
-      const nh = sh * ratio;
-      ctx.save();
-      if (mirror) {
-        ctx.translate(dw, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(source, (dw - nw) / 2, (dh - nh) / 2, nw, nh);
-      ctx.restore();
-    };
-
-    const drawTryOn = () => {
-      if (!ctx || !canvas) return;
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      if (cameraStream && videoEl && videoEl.readyState >= 2) {
-        drawCover(videoEl, videoEl.videoWidth || w, videoEl.videoHeight || h, w, h, true);
-      } else if (customBgImg && customBgImg.complete) {
-        drawCover(customBgImg, customBgImg.naturalWidth, customBgImg.naturalHeight, w, h, false);
-      } else {
-        const bgImg = loadStudioBg(bgMode);
-        if (bgImg && bgImg.complete && bgImg.naturalWidth) {
-          drawCover(bgImg, bgImg.naturalWidth, bgImg.naturalHeight, w, h, false);
-        } else {
-          ctx.fillStyle = '#efe7da';
-          ctx.fillRect(0, 0, w, h);
-        }
-      }
-
-      if (pieceCutoutCanvas) {
-        const baseSize = 180 * pieceScale;
-        const aspect = pieceCutoutCanvas.height / pieceCutoutCanvas.width;
-        const drawW = baseSize;
-        const drawH = baseSize * aspect;
-        ctx.save();
-        ctx.translate(pieceX, pieceY);
-        ctx.rotate((pieceRotate * Math.PI) / 180);
-        ctx.shadowColor = 'rgba(20, 14, 10, 0.36)';
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 6;
-        ctx.drawImage(pieceCutoutCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
-        ctx.restore();
-      }
-    };
-
-    const renderCameraLoop = () => {
-      if (!cameraStream || !tryOnDialog.open) return;
-      drawTryOn();
-      cameraRaf = window.requestAnimationFrame(renderCameraLoop);
-    };
-
-    tryOnDialog.querySelector('[data-tryon-scale]')?.addEventListener('input', (e) => {
-      pieceScale = Number(e.target.value) / 100;
-      drawTryOn();
-    });
-    tryOnDialog.querySelector('[data-tryon-rotate]')?.addEventListener('input', (e) => {
-      pieceRotate = Number(e.target.value);
-      drawTryOn();
-    });
-    removeBgCheckbox?.addEventListener('change', () => {
-      if (pieceRawImg) {
-        pieceCutoutCanvas = buildCutout(pieceRawImg);
-        drawTryOn();
-      }
-    });
-    tryOnDialog.querySelector('[data-tryon-upload]')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      stopCamera();
-      const reader = new FileReader();
-      reader.onload = () => { const img = new Image(); img.onload = () => { customBgImg = img; drawTryOn(); }; img.src = reader.result; };
-      reader.readAsDataURL(file);
-    });
-    canvas?.addEventListener('pointerdown', () => { dragging = true; });
-    canvas?.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const rect = canvas.getBoundingClientRect();
-      pieceX = ((e.clientX - rect.left) / rect.width) * canvas.width;
-      pieceY = ((e.clientY - rect.top) / rect.height) * canvas.height;
-      drawTryOn();
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
-
-    window.openPreviewTryOn = (title, type, imageSrc) => {
-      const lowType = String(type || '').toLowerCase();
-      bgMode = lowType.includes('neck') || lowType.includes('pend') || lowType.includes('chain') ? 'neck' : lowType.includes('ear') ? 'ear' : 'hand';
-      const anchor = getDefaultAnchor(bgMode);
-      pieceX = anchor.x;
-      pieceY = anchor.y;
-      pieceScale = anchor.scale;
-      pieceRotate = 0;
-      const scaleSlider = tryOnDialog.querySelector('[data-tryon-scale]');
-      const rotSlider = tryOnDialog.querySelector('[data-tryon-rotate]');
-      if (scaleSlider) scaleSlider.value = String(Math.round(pieceScale * 100));
-      if (rotSlider) rotSlider.value = '0';
-      tryOnDialog.querySelectorAll('[data-tryon-bg]').forEach((b) => b.classList.toggle('is-selected', b.dataset.tryonBg === bgMode));
-      tryOnDialog.querySelector('[data-tryon-piece-name]').textContent = title || 'Jewellery Piece';
-      if (imageSrc) {
-        pieceRawImg = new Image();
-        pieceRawImg.onload = () => {
-          pieceCutoutCanvas = buildCutout(pieceRawImg);
-          drawTryOn();
-        };
-        pieceRawImg.src = imageSrc;
-      }
-      loadStudioBg(bgMode);
-      tryOnDialog.showModal?.();
-      drawTryOn();
-    };
-    window.redrawPreviewTryOn = (opts) => {
-      if (opts?.bg) {
-        stopCamera();
-        customBgImg = null;
-        bgMode = opts.bg;
-        const anchor = getDefaultAnchor(bgMode);
-        pieceX = anchor.x;
-        pieceY = anchor.y;
-        pieceScale = anchor.scale;
-        const scaleSlider = tryOnDialog.querySelector('[data-tryon-scale]');
-        if (scaleSlider) scaleSlider.value = String(Math.round(pieceScale * 100));
-      }
-      if (opts?.reset) {
-        const anchor = getDefaultAnchor(bgMode);
-        pieceX = anchor.x;
-        pieceY = anchor.y;
-        pieceScale = anchor.scale;
-        pieceRotate = 0;
-        const scaleSlider = tryOnDialog.querySelector('[data-tryon-scale]');
-        const rotSlider = tryOnDialog.querySelector('[data-tryon-rotate]');
-        if (scaleSlider) scaleSlider.value = String(Math.round(pieceScale * 100));
-        if (rotSlider) rotSlider.value = '0';
-      }
-      if (opts?.toggleCamera) {
-        if (cameraStream) {
-          stopCamera();
-          drawTryOn();
-          return;
-        }
-        if (!navigator.mediaDevices?.getUserMedia) {
-          if (camStatus) camStatus.textContent = 'Camera is not supported in this browser — upload a photo instead.';
-          return;
-        }
-        if (camStatus) camStatus.textContent = 'Starting live camera...';
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 960 } } })
-          .then(async (stream) => {
-            cameraStream = stream;
-            if (videoEl) {
-              videoEl.srcObject = stream;
-              await videoEl.play();
-            }
-            if (camStatus) camStatus.textContent = '';
-            const btn = tryOnDialog.querySelector('[data-tryon-camera-btn]');
-            if (btn) btn.textContent = 'Stop Camera';
-            renderCameraLoop();
-          })
-          .catch(() => {
-            if (camStatus) camStatus.textContent = 'Camera permission denied — use Studio Models or Upload Photo.';
-          });
-        return;
-      }
-      if (opts?.download && canvas) {
-        try {
-          const link = document.createElement('a');
-          link.download = 'radhya-gems-tryon.png';
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-        } catch {}
-        return;
-      }
-      if (opts?.close) stopCamera();
-      drawTryOn();
-    };
-  }
-
   document.addEventListener('change', (e) => {
     if (e.target.matches('[data-preview-currency]')) {
       currentCurrency = e.target.value;
@@ -858,35 +520,6 @@
       document.getElementById('SizeGuideModal')?.close?.();
       return;
     }
-    const tryBtn = e.target.closest('[data-open-tryon]');
-    if (tryBtn && window.openPreviewTryOn) {
-      e.preventDefault();
-      window.openPreviewTryOn(tryBtn.dataset.tryonTitle, tryBtn.dataset.tryonType || '', tryBtn.dataset.tryonImage);
-      return;
-    }
-    if (e.target.closest('[data-close-tryon]') || e.target.id === 'VirtualTryOnModal') {
-      window.redrawPreviewTryOn?.({ close: true });
-      document.getElementById('VirtualTryOnModal')?.close?.();
-      return;
-    }
-    const tryBg = e.target.closest('[data-tryon-bg]');
-    if (tryBg && window.redrawPreviewTryOn) {
-      document.querySelectorAll('[data-tryon-bg]').forEach((b) => b.classList.toggle('is-selected', b === tryBg));
-      window.redrawPreviewTryOn({ bg: tryBg.dataset.tryonBg });
-      return;
-    }
-    if (e.target.closest('[data-tryon-camera-btn]') && window.redrawPreviewTryOn) {
-      window.redrawPreviewTryOn({ toggleCamera: true });
-      return;
-    }
-    if (e.target.closest('[data-tryon-reset]') && window.redrawPreviewTryOn) {
-      window.redrawPreviewTryOn({ reset: true });
-      return;
-    }
-    if (e.target.closest('[data-tryon-download]') && window.redrawPreviewTryOn) {
-      window.redrawPreviewTryOn({ download: true });
-      return;
-    }
     const sizeTab = e.target.closest('[data-size-tab]');
     if (sizeTab) {
       const target = sizeTab.dataset.sizeTab;
@@ -926,9 +559,14 @@
             <div class="product-options" style="margin-block: 1rem;">
               <fieldset class="product-option-group">
                 <div class="product-option-group__header"><legend>${opt.label}</legend></div>
+                ${opt.label === 'Carat weight' ? `
                 <div class="product-option-pills">
                   ${opt.values.map((v, i) => `<button type="button" class="option-pill${i === 0 ? ' is-selected' : ''}" data-qv-pill="${v}">${v}</button>`).join('')}
-                </div>
+                </div>` : `
+                <select class="product-option-select product-option-select--compact" data-qv-select aria-label="${opt.label}">
+                  ${opt.values.map((v, i) => `<option value="${v}" ${i === 0 ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+                ${product.category === 'Rings' ? `<a class="product-size-help-link" href="product.html?handle=${encodeURIComponent(product.handle)}#size-guide">Need help finding your size? <span aria-hidden="true">→</span></a>` : ''}`}
               </fieldset>
             </div>
             <button class="button button--primary button--full" type="button" data-qv-add="${product.handle}">Add to bag</button>
@@ -949,7 +587,7 @@
     }
     const qvAdd = e.target.closest('[data-qv-add]');
     if (qvAdd) {
-      const selected = document.querySelector('#QuickViewModal [data-qv-pill].is-selected')?.dataset.qvPill;
+      const selected = document.querySelector('#QuickViewModal [data-qv-select]')?.value || document.querySelector('#QuickViewModal [data-qv-pill].is-selected')?.dataset.qvPill;
       const prod = (window.demoProducts || []).find((p) => p.handle === qvAdd.dataset.qvAdd);
       document.getElementById('QuickViewModal')?.close?.();
       addItem(qvAdd.dataset.qvAdd, selected ? `${selected} · ${prod?.purity || ''} · ${prod?.material || ''}` : undefined, 1);

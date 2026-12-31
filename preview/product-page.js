@@ -15,6 +15,8 @@
   const colorWrap = document.querySelector("[data-demo-color-pills]");
   const colorLabel = document.querySelector("[data-demo-color-label]");
   const sizeSelect = document.querySelector("[data-demo-option-select]");
+  const sizePills = document.querySelector("[data-demo-option-pills]");
+  const sizeHelpBtn = document.querySelector("[data-demo-size-help]");
   const purityWrap = document.querySelector("[data-demo-purity-pills]");
   const purityLabel = document.querySelector("[data-demo-purity-label]");
   const optLabel = document.querySelector("[data-demo-option-label]");
@@ -26,7 +28,6 @@
   const stickyButton = document.querySelector("[data-demo-sticky-add]");
   const qtyInput = document.getElementById("DemoProductQuantity");
   const wishBtn = document.querySelector("[data-pdp-wishlist]");
-  const tryOnBtn = document.querySelector("[data-open-tryon]");
   const specsTable = document.querySelector("[data-demo-specs]");
 
   title.textContent = product.title;
@@ -56,28 +57,25 @@
     wishBtn.dataset.wishlistToggle = product.handle;
     window.previewStore.renderWishlist();
   }
-  if (tryOnBtn) {
-    tryOnBtn.dataset.tryonTitle = product.title;
-    tryOnBtn.dataset.tryonType = product.category.toLowerCase();
-    tryOnBtn.dataset.tryonImage = product.image;
-  }
 
   const colorOptions = product.material === "Silver"
     ? [
-        { name: "Sterling Silver", hex: "#dcdedf", image: product.image },
-        { name: "Gold Vermeil", hex: "#d4af57", image: product.alternate || product.image },
-        { name: "Rose Vermeil", hex: "#d49a89", image: product.image }
+        { name: "Sterling Silver", grad: "linear-gradient(135deg, #c2c5c8 0%, #e6e8ea 45%, #b1b5b9 100%)", image: product.image },
+        { name: "Gold Vermeil", grad: "linear-gradient(135deg, #cba14b 0%, #f1d98a 45%, #b88a32 100%)", image: product.alternate || product.image },
+        { name: "Rose Vermeil", grad: "linear-gradient(135deg, #cf8a77 0%, #eebcb0 45%, #bc7564 100%)", image: product.image }
       ]
     : [
-        { name: "Yellow Gold", hex: "#d4af57", image: product.image },
-        { name: "Rose Gold", hex: "#d49a89", image: product.alternate || product.image },
-        { name: "White Gold", hex: "#dcdedf", image: product.image }
+        { name: "Yellow Gold", grad: "linear-gradient(135deg, #cba14b 0%, #f1d98a 45%, #b88a32 100%)", image: product.image },
+        { name: "White Gold", grad: "linear-gradient(135deg, #c2c5c8 0%, #e6e8ea 45%, #b1b5b9 100%)", image: product.image },
+        { name: "Rose Gold", grad: "linear-gradient(135deg, #cf8a77 0%, #eebcb0 45%, #bc7564 100%)", image: product.alternate || product.image }
       ];
 
   let selectedColor = colorOptions[0].name;
   let selectedPurity = product.purity;
   const optSet = window.previewStore.getOptionSet(product.category);
-  optLabel.textContent = optSet.label;
+  const isRingCategory = product.category === "Rings";
+  const isSizeDropdown = optSet.label !== "Carat weight";
+  optLabel.textContent = isRingCategory ? "Ring size" : optSet.label;
   let selectedOpt = optSet.values[0];
   if (optValLabel) optValLabel.textContent = selectedOpt;
 
@@ -95,7 +93,6 @@
     const activeColorObj = colorOptions.find((c) => c.name === selectedColor) || colorOptions[0];
     if (activeColorObj?.image) {
       primaryImage.src = activeColorObj.image;
-      if (tryOnBtn) tryOnBtn.dataset.tryonImage = activeColorObj.image;
     }
 
     if (specsTable) {
@@ -113,10 +110,7 @@
   if (colorWrap) {
     if (colorLabel) colorLabel.textContent = selectedColor;
     colorWrap.innerHTML = colorOptions.map((c, idx) => `
-      <button type="button" class="option-pill option-pill--swatch${idx === 0 ? " is-selected" : ""}" style="--swatch-color: ${c.hex};" data-color-pill="${c.name}" aria-pressed="${idx === 0}">
-        <span class="option-pill__dot" aria-hidden="true"></span>
-        <span>${c.name}</span>
-      </button>
+      <button type="button" class="swatch-tile${idx === 0 ? " is-selected" : ""}" style="--swatch-grad: ${c.grad};" data-color-pill="${c.name}" aria-label="${c.name}" aria-pressed="${idx === 0}" title="${c.name}"></button>
     `).join("");
     colorWrap.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-color-pill]");
@@ -132,14 +126,38 @@
     });
   }
 
-  if (sizeSelect) {
-    sizeSelect.innerHTML = optSet.values.map((v, i) => `
-      <option value="${v}" ${i === 0 ? "selected" : ""}>${v}</option>
-    `).join("");
-    sizeSelect.addEventListener("change", () => {
-      selectedOpt = sizeSelect.value;
-      if (optValLabel) optValLabel.textContent = selectedOpt;
-    });
+  if (sizeSelect && sizePills) {
+    if (isSizeDropdown) {
+      sizeSelect.hidden = false;
+      sizePills.hidden = true;
+      if (sizeHelpBtn) sizeHelpBtn.hidden = false;
+      sizeSelect.setAttribute("aria-label", `Select ${optSet.label.toLowerCase()}`);
+      sizeSelect.innerHTML = optSet.values.map((v, i) => `
+        <option value="${v}" ${i === 0 ? "selected" : ""}>${v}</option>
+      `).join("");
+      sizeSelect.addEventListener("change", () => {
+        selectedOpt = sizeSelect.value;
+        if (optValLabel) optValLabel.textContent = selectedOpt;
+      });
+    } else {
+      sizeSelect.hidden = true;
+      sizePills.hidden = false;
+      if (sizeHelpBtn) sizeHelpBtn.hidden = true;
+      sizePills.innerHTML = optSet.values.map((v, i) => `
+        <button type="button" class="option-pill${i === 0 ? " is-selected" : ""}" data-opt-pill="${v}" aria-pressed="${i === 0}">${v}</button>
+      `).join("");
+      sizePills.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-opt-pill]");
+        if (!btn) return;
+        selectedOpt = btn.dataset.optPill;
+        if (optValLabel) optValLabel.textContent = selectedOpt;
+        sizePills.querySelectorAll("[data-opt-pill]").forEach((p) => {
+          const active = p === btn;
+          p.classList.toggle("is-selected", active);
+          p.setAttribute("aria-pressed", String(active));
+        });
+      });
+    }
   }
 
   if (purityWrap) {

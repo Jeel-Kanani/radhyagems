@@ -16,7 +16,6 @@
       {% if section.settings.store_address != blank %}
         <div class="contact-page__detail">
           <h2>Canton Studio Address</h2>
-          <p>{{ shop.name | default: 'RADHYA GEMS' | escape }}</p>
           <p>{{ section.settings.store_address | escape }}</p>
           <p>
             <a href="https://maps.google.com/?q={{ section.settings.store_address | url_encode }}" target="_blank" rel="noopener noreferrer">
@@ -33,7 +32,7 @@
         </div>
       {% endif %}
 
-      {% assign display_email = section.settings.store_email | default: shop.email %}
+      {% assign display_email = section.settings.store_email | default: 'Radhyagems.contact@gmail.com' %}
       {% if display_email != blank %}
         <div class="contact-page__detail">
           <h2>Email Inquiries</h2>
@@ -92,7 +91,24 @@
           <textarea id="ContactMessage-{{ section.id }}" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea>
         </label>
       </div>
-      <button class="button button--primary" type="submit">Send inquiry</button>
+      <div class="contact-page__actions">
+        <button class="button button--primary" type="submit" name="contact[request_type]" value="Book Appointment" data-contact-action="Appointment Booking">Book Appointment</button>
+        <button class="button button--outline" type="submit" name="contact[request_type]" value="General Inquiry" data-contact-action="General Inquiry">Send Inquiry</button>
+      </div>
+      <script>
+        (function () {
+          var form = document.getElementById('ContactForm');
+          if (!form) return;
+          var subject = form.querySelector('input[name="contact[subject]"]');
+          form.querySelectorAll('[data-contact-action]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (subject && !subject.value.trim()) {
+                subject.value = btn.getAttribute('data-contact-action') || '';
+              }
+            });
+          });
+        })();
+      </script>
     {% endform %}
   </div>
 </section>
@@ -107,7 +123,7 @@
     { "type": "text", "id": "concierge_note", "label": "Concierge note", "default": "Available by appointment for private diamond viewings, bespoke ring design, ring sizing, and order support." },
     { "type": "text", "id": "store_address", "label": "Store address", "default": "840 N Haggerty Rd, Canton, Michigan 48187" },
     { "type": "text", "id": "store_phone", "label": "Phone number", "default": "+1 (734) 578-3417" },
-    { "type": "text", "id": "store_email", "label": "Customer care email", "info": "Defaults to Shopify store email if left blank." },
+    { "type": "text", "id": "store_email", "label": "Customer care email", "default": "Radhyagems.contact@gmail.com" },
     { "type": "text", "id": "business_hours", "label": "Business hours", "default": "By Appointment · Monday – Saturday, 10:00 AM – 7:00 PM EST" }
   ]
 }

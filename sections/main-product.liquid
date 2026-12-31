@@ -2,11 +2,6 @@
   assign current_variant = product.selected_or_first_available_variant
   assign primary_collection = product.collections.first
   assign media_count = product.media.size
-  assign discount_pct = 0
-  if current_variant.compare_at_price > current_variant.price and current_variant.compare_at_price > 0
-    assign diff = current_variant.compare_at_price | minus: current_variant.price
-    assign discount_pct = diff | times: 100 | divided_by: current_variant.compare_at_price
-  endif
   assign initial_max_qty = 10
   if current_variant.inventory_management == 'shopify' and current_variant.inventory_policy == 'deny'
     assign initial_max_qty = current_variant.inventory_quantity | at_least: 0
@@ -14,6 +9,14 @@
   assign initial_low_stock = false
   if current_variant.available and current_variant.inventory_management == 'shopify' and current_variant.inventory_policy == 'deny' and current_variant.inventory_quantity > 0 and current_variant.inventory_quantity <= 5
     assign initial_low_stock = true
+  endif
+  assign type_down = product.type | downcase
+  assign title_down = product.title | downcase
+  assign tags_down = product.tags | join: ',' | downcase
+  assign col_handles = product.collections | map: 'handle' | join: ',' | downcase
+  assign is_ring_product = false
+  if type_down contains 'ring' or tags_down contains 'ring' or col_handles contains 'ring' or title_down contains 'ring'
+    assign is_ring_product = true
   endif
 %}
 <div class="product-breadcrumb page-width" aria-label="Breadcrumb">
@@ -125,13 +128,15 @@
 
     <h1>{{ product.title | escape }}</h1>
 
+    {% assign flat_orig_price = current_variant.price %}
+    {% assign flat_sale_price = current_variant.price | times: 75 | divided_by: 100 %}
     <div class="product-info__price" data-product-price aria-live="polite">
-      <span>{{ current_variant.price | money }}</span>
-      {% if current_variant.compare_at_price > current_variant.price %}
-        <s>{{ current_variant.compare_at_price | money }}</s>
-        {% if discount_pct > 0 %}
-          <span class="product-discount-badge">Save {{ discount_pct }}%</span>
-        {% endif %}
+      {% if current_variant.price > 0 %}
+        <span>{{ flat_sale_price | money }}</span>
+        <s>{{ flat_orig_price | money }}</s>
+        <span class="product-discount-badge">Save 25%</span>
+      {% else %}
+        <span>{{ current_variant.price | money }}</span>
       {% endif %}
     </div>
 
@@ -158,98 +163,21 @@
     {% endif %}
 
     {% form 'product', product, class: 'product-form product-cart-form' %}
-      {% unless product.has_only_default_variant %}
-        <div class="product-options">
-          {% for option in product.options_with_values %}
-            {% assign option_idx = forloop.index0 %}
-            {% assign opt_down = option.name | downcase %}
-            {% assign is_swatch = false %}
-            {% if opt_down contains 'metal' or opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'finish' or opt_down contains 'tone' %}
-              {% assign is_swatch = true %}
-            {% endif %}
-            {% assign is_size_option = false %}
-            {% if opt_down contains 'size' or opt_down contains 'length' or opt_down contains 'ring' %}
-              {% assign is_size_option = true %}
-            {% endif %}
-
-            <fieldset class="product-option-group" data-option-index="{{ option_idx }}">
-              <div class="product-option-group__header">
-                <legend>
-                  {{ option.name | escape }}:
-                  <strong data-option-selected-label>{{ option.selected_value | escape }}</strong>
-                </legend>
-                {% if is_size_option and section.settings.show_size_guide %}
-                  <button type="button" class="text-button product-size-guide-btn" data-open-size-guide>
-                    {% render 'icon', name: 'ruler' %}
-                    <span>{{ 'products.product.size_guide' | t }}</span>
-                  </button>
-                {% endif %}
-              </div>
-
-              {% unless is_size_option %}
-                {% if option.values.size <= 30 %}
-                  <div class="product-option-pills{% if is_swatch %} product-option-pills--swatches{% endif %}">
-                    {% for value in option.values %}
-                      {% assign val_down = value | downcase %}
-                      {% assign swatch_hex = '#c9a66b' %}
-                      {% if val_down contains 'rose' or val_down contains 'pink' %}{% assign swatch_hex = '#d79c8c' %}
-                      {% elsif val_down contains 'silver' or val_down contains 'white' or val_down contains 'platinum' or val_down contains 'rhodium' %}{% assign swatch_hex = '#d8dadc' %}
-                      {% elsif val_down contains 'pearl' or val_down contains 'ivory' %}{% assign swatch_hex = '#f3eee4' %}
-                      {% elsif val_down contains 'emerald' or val_down contains 'green' %}{% assign swatch_hex = '#2f6d52' %}
-                      {% elsif val_down contains 'sapphire' or val_down contains 'blue' %}{% assign swatch_hex = '#2b4b7c' %}
-                      {% elsif val_down contains 'ruby' or val_down contains 'red' or val_down contains 'maroon' %}{% assign swatch_hex = '#8b2635' %}
-                      {% elsif val_down contains 'black' or val_down contains 'onyx' or val_down contains 'oxid' %}{% assign swatch_hex = '#2c2927' %}
-                      {% elsif val_down contains 'copper' or val_down contains 'bronze' or val_down contains 'champagne' %}{% assign swatch_hex = '#b88655' %}
-                      {% endif %}
-                      <button
-                        type="button"
-                        class="option-pill{% if is_swatch %} option-pill--swatch{% endif %}{% if option.selected_value == value %} is-selected{% endif %}"
-                        data-option-pill
-                        data-option-index="{{ option_idx }}"
-                        data-option-value="{{ value | escape }}"
-                        aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
-                        {% if is_swatch %}style="--swatch-color: {{ swatch_hex }};"{% endif %}
-                      >
-                        {% if is_swatch %}<span class="option-pill__dot" aria-hidden="true"></span>{% endif %}
-                        <span>{{ value | escape }}</span>
-                      </button>
-                    {% endfor %}
-                  </div>
-                {% endif %}
-              {% endunless %}
-
-              <select
-                class="product-option-select{% if is_size_option == false and option.values.size <= 30 %} visually-hidden{% endif %}"
-                name="options[{{ option.name | escape }}]"
-                data-product-option
-                data-option-index="{{ option_idx }}"
-                aria-label="{{ option.name | escape }}"
-              >
-                {% for value in option.values %}
-                  <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>{{ value | escape }}</option>
-                {% endfor %}
-              </select>
-            </fieldset>
-          {% endfor %}
-        </div>
-      {% endunless %}
+      {% render 'product-variant-picker', product: product, current_variant: current_variant, is_ring_product: is_ring_product, show_size_guide: section.settings.show_size_guide %}
 
       <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
 
       {% if section.settings.enable_custom_engraving %}
-        <details class="product-custom-note">
-          <summary>Add custom engraving, sizing request, or gift message (optional)</summary>
-          <div class="product-custom-note__fields">
-            <label for="CustomEngraving-{{ section.id }}">
-              <span>Engraving / Sizing Note</span>
-              <input id="CustomEngraving-{{ section.id }}" type="text" name="properties[Custom Note]" placeholder="e.g., Initials R & K, or custom 17 in length">
-            </label>
-            <label class="product-gift-checkbox">
-              <input type="checkbox" name="properties[Complimentary Gift Wrap]" value="Yes">
-              <span>Include complimentary velvet gift wrap &amp; blank card</span>
-            </label>
-          </div>
-        </details>
+        <div class="product-engraving-field">
+          <label for="CustomEngraving-{{ section.id }}" class="product-engraving-field__label">
+            Personalised Engraving <span>Optional</span>
+          </label>
+          <input id="CustomEngraving-{{ section.id }}" type="text" name="properties[Custom Note]" placeholder="Add a personalised message">
+          <label class="product-gift-checkbox">
+            <input type="checkbox" name="properties[Complimentary Gift Wrap]" value="Yes">
+            <span>Include complimentary velvet gift wrap &amp; blank card</span>
+          </label>
+        </div>
       {% endif %}
 
       <div class="product-form__purchase-row">
@@ -305,7 +233,7 @@
       <ul class="product-trust-list">
         <li>{% render 'icon', name: 'gift' %}<span>Signature velvet keepsake box &amp; polishing pouch</span></li>
         <li>{% render 'icon', name: 'shield' %}<span>Transparent specifications &amp; insured packaging</span></li>
-        <li>{% render 'icon', name: 'truck' %}<span>UPI, Cards, Net Banking &amp; International checkout</span></li>
+        <li>{% render 'icon', name: 'truck' %}<span>Major Cards, Shop Pay, Apple Pay &amp; Worldwide Insured Checkout</span></li>
       </ul>
     {% endif %}
 
@@ -336,7 +264,7 @@
       </small>
     </div>
     <div class="product-sticky-bar__actions">
-      <strong data-sticky-price>{{ current_variant.price | money }}</strong>
+      <strong data-sticky-price>{% if current_variant.price > 0 %}{{ current_variant.price | times: 75 | divided_by: 100 | money }}{% else %}{{ current_variant.price | money }}{% endif %}</strong>
       <button class="button button--primary" type="button" data-sticky-add {% unless current_variant.available %}disabled{% endunless %}>
         {% if current_variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}
       </button>

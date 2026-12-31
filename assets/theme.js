@@ -14,11 +14,42 @@
     const withThousands = amount.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const withoutDecimalsWithThousands = withoutDecimals.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return (config.moneyFormat || '${{amount}}')
+      .replace(/<[^>]*>/g, '')
       .replace(/\{\{\s*amount\s*\}\}/g, withThousands)
       .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, withoutDecimals)
       .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, withThousands.replace(/,/g, 'X').replace('.', ',').replace(/X/g, '.'))
       .replace(/\{\{\s*amount_no_decimals_with_comma_separator\s*\}\}/g, withoutDecimalsWithThousands.replace(/,/g, '.'));
   };
+
+  const FLAT_DISCOUNT_PCT = 25;
+  const getDiscountedCents = (cents) => Math.round((Number(cents || 0) * (100 - FLAT_DISCOUNT_PCT)) / 100);
+
+  const createMoneyEl = (cents, tag = 'span', className = '') => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    const moneySpan = document.createElement('span');
+    moneySpan.className = 'money';
+    moneySpan.textContent = formatMoney(cents);
+    el.append(moneySpan);
+    return el;
+  };
+
+  let reconvertTimer;
+  const reconvertMoney = () => {
+    try {
+      if (window.bucksCC && typeof window.bucksCC.reConvert === 'function') {
+        window.bucksCC.reConvert();
+        return;
+      }
+      window.clearTimeout(reconvertTimer);
+      reconvertTimer = window.setTimeout(() => {
+        if (window.bucksCC && typeof window.bucksCC.reConvert === 'function') {
+          window.bucksCC.reConvert();
+        }
+      }, 450);
+    } catch {}
+  };
+  window.addEventListener('load', reconvertMoney);
 
   const openDialog = (dialog) => {
     if (!dialog) return;
@@ -72,10 +103,17 @@
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
       if (textEl) {
-        textEl.textContent = remaining === 0
-          ? (strings.freeShippingUnlocked || 'You have unlocked complimentary insured shipping')
-          : (strings.freeShippingRemaining || 'Add {{amount}} more for complimentary insured shipping')
-              .replace(/\{\{\s*amount\s*\}\}/g, formatMoney(remaining));
+        if (remaining === 0) {
+          textEl.textContent = strings.freeShippingUnlocked || 'You have unlocked complimentary insured shipping';
+        } else {
+          const tpl = strings.freeShippingRemaining || 'Add {{amount}} more for complimentary insured shipping';
+          const parts = tpl.split(/\{\{\s*amount\s*\}\}/);
+          textEl.replaceChildren();
+          parts.forEach((part, idx) => {
+            if (part) textEl.append(document.createTextNode(part));
+            if (idx < parts.length - 1) textEl.append(createMoneyEl(remaining));
+          });
+        }
       }
     });
   };
@@ -151,7 +189,7 @@
     updateShippingBars(cart.total_price);
 
     document.querySelectorAll('[data-cart-subtotal]').forEach((node) => {
-      node.textContent = formatMoney(cart.total_price);
+      node.replaceChildren(createMoneyEl(cart.total_price));
     });
 
     const footer = document.querySelector('[data-cart-footer]');
@@ -207,7 +245,7 @@
           if (item.variant_title && item.variant_title !== 'Default Title') {
             details.append(createEl('small', '', item.variant_title));
           }
-          details.append(createEl('span', 'cart-line__price', formatMoney(item.final_line_price)));
+          details.append(createMoneyEl(item.final_line_price, 'span', 'cart-line__price'));
           details.append(buildQuantityStepper(item.quantity, item.key, `DrawerQuantity-${index}`, knownMax));
 
           line.append(imageLink, details);
@@ -219,6 +257,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('radhya:cart-updated'));
+    reconvertMoney();
   };
 
   const syncCartPageIfPresent = async () => {
@@ -232,6 +271,7 @@
       const nextCartPage = doc.querySelector('[data-cart-page]');
       if (nextCartPage) {
         cartPage.replaceWith(nextCartPage);
+        reconvertMoney();
       }
     } catch (e) {
       console.error('Cart page sync failed', e);
@@ -355,11 +395,12 @@
           }
           card.append(imgWrap, createEl('span', 'search-result-card__title', p.title));
           if (p.price) {
-            card.append(createEl('span', 'search-result-card__price', formatMoney(Number(p.price) * 100)));
+            card.append(createMoneyEl(Number(p.price) * 100, 'span', 'search-result-card__price'));
           }
           grid.append(card);
         });
         searchResults.append(grid);
+        reconvertMoney();
       } else if (collections.length === 0) {
         searchResults.append(createEl('p', '', strings.noResults || 'No matching pieces found.'));
       }
@@ -480,13 +521,23 @@
       });
     };
 
+    const formatOptionLabel = (select, value) => {
+      const optLabel = (select.getAttribute('aria-label') || select.name || '').toLowerCase();
+      if (/color|colour|finish|tone/.test(optLabel) && !/metal/.test(optLabel)) {
+        const low = String(value || '').trim().toLowerCase();
+        if (low === 'gold') return 'Yellow Gold';
+        if (low === 'silver') return 'White Gold';
+      }
+      return value;
+    };
+
     const syncOptionUI = () => {
       const selectedOptions = selects.map((s) => s.value);
       selects.forEach((select, optIdx) => {
         const group = select.closest('.product-option-group') || select.closest('fieldset');
         if (!group) return;
         const label = group.querySelector('[data-option-selected-label]');
-        if (label) label.textContent = select.value;
+        if (label) label.textContent = formatOptionLabel(select, select.value);
         group.querySelectorAll('[data-option-pill]').forEach((p) => {
           const val = p.dataset.optionValue;
           const selected = val === select.value;
@@ -554,15 +605,17 @@
 
       if (priceEl) {
         priceEl.replaceChildren();
-        priceEl.append(createEl('span', '', formatMoney(variant.price)));
-        if (variant.compare_at_price > variant.price) {
-          priceEl.append(createEl('s', '', formatMoney(variant.compare_at_price)));
-          const pct = Math.round(((variant.compare_at_price - variant.price) / variant.compare_at_price) * 100);
-          if (pct > 0) priceEl.append(createEl('span', 'product-discount-badge', `Save ${pct}%`));
+        if (variant.price > 0) {
+          priceEl.append(createMoneyEl(getDiscountedCents(variant.price)));
+          priceEl.append(createMoneyEl(variant.price, 's'));
+          priceEl.append(createEl('span', 'product-discount-badge', `Save ${FLAT_DISCOUNT_PCT}%`));
+        } else {
+          priceEl.append(createMoneyEl(variant.price));
         }
+        reconvertMoney();
       }
 
-      if (stickyPrice) stickyPrice.textContent = formatMoney(variant.price);
+      if (stickyPrice) stickyPrice.replaceChildren(createMoneyEl(variant.price > 0 ? getDiscountedCents(variant.price) : variant.price));
       if (stickyVariant) {
         stickyVariant.textContent = variant.title && variant.title !== 'Default Title' ? variant.title : '';
       }
@@ -624,6 +677,26 @@
     });
 
     selects.forEach((select) => select.addEventListener('change', () => updateVariant(Number(select.dataset.optionIndex))));
+
+    // Line-item Color swatch picker (does not alter price or variant)
+    root.querySelectorAll('[data-color-property-group]').forEach((colorGroup) => {
+      const colorBtns = [...colorGroup.querySelectorAll('[data-color-property-btn]')];
+      const colorLabel = colorGroup.querySelector('[data-color-property-label]');
+      const colorInput = colorGroup.querySelector('[data-color-property-input]');
+      colorBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.colorValue || '';
+          colorBtns.forEach((b) => {
+            const isSel = b === btn;
+            b.classList.toggle('is-selected', isSel);
+            b.setAttribute('aria-pressed', String(isSel));
+          });
+          if (colorLabel) colorLabel.textContent = val;
+          if (colorInput) colorInput.value = val;
+        });
+      });
+    });
+
     const qtyInputEl = root.querySelector('[data-product-qty-stepper] input[type="number"]');
     qtyInputEl?.addEventListener('change', syncStockControls);
     qtyInputEl?.addEventListener('input', () => {
@@ -661,19 +734,20 @@
       const root = createEl('div', 'quick-view__grid');
       root.dataset.productRoot = '';
 
-      const getOptionSwatch = (optName, val) => {
-        if (!/color|colour|metal|finish|tone|gold|stone/i.test(optName || '')) return '';
-        const low = String(val || '').toLowerCase();
-        if (low.includes('rose') || low.includes('pink')) return '#d49a89';
-        if (low.includes('white') || low.includes('silver') || low.includes('platinum') || low.includes('rhodium')) return '#dcdedf';
-        if (low.includes('pearl') || low.includes('ivory')) return '#f2eadc';
-        if (low.includes('emerald') || low.includes('green')) return '#2f6d51';
-        if (low.includes('sapphire') || low.includes('blue')) return '#315482';
-        if (low.includes('ruby') || low.includes('red') || low.includes('maroon')) return '#8f2934';
-        if (low.includes('black') || low.includes('onyx') || low.includes('oxid')) return '#3d3935';
-        if (low.includes('copper') || low.includes('bronze') || low.includes('champagne')) return '#c89b6b';
-        return '#d4af57';
-      };
+  const getOptionSwatchGrad = (optName, val) => {
+    if (/karat|purity|carat|caret|weight|size|length|ring|diamond|stone|gem|\bct\b|metal/i.test(optName || '')) return '';
+    if (!/color|colour|finish|tone/i.test(optName || '')) return '';
+    const low = String(val || '').toLowerCase();
+    if (low.includes('rose') || low.includes('pink')) return 'linear-gradient(135deg, #f2c8b8 0%, #c78b76 50%, #f6d8cc 52%, #b4735e 100%)';
+    if (low.includes('white') || low.includes('silver') || low.includes('platinum') || low.includes('rhodium')) return 'linear-gradient(135deg, #f4f6f7 0%, #c2c7cd 50%, #ffffff 52%, #adb3ba 100%)';
+    if (low.includes('pearl') || low.includes('ivory')) return 'linear-gradient(135deg, #faf6ee 0%, #dfd6c5 55%, #ffffff 100%)';
+    if (low.includes('emerald') || low.includes('green')) return 'linear-gradient(135deg, #5da07f 0%, #245c43 52%, #76b697 54%, #1a4733 100%)';
+    if (low.includes('sapphire') || low.includes('blue')) return 'linear-gradient(135deg, #5d82b8 0%, #244577 52%, #7699cb 54%, #1a355e 100%)';
+    if (low.includes('ruby') || low.includes('red') || low.includes('maroon')) return 'linear-gradient(135deg, #c65162 0%, #832231 52%, #d96b7b 54%, #671724 100%)';
+    if (low.includes('black') || low.includes('onyx') || low.includes('oxid')) return 'linear-gradient(135deg, #635e5a 0%, #252220 52%, #78736e 54%, #151312 100%)';
+    if (low.includes('copper') || low.includes('bronze') || low.includes('champagne')) return 'linear-gradient(135deg, #e5c39f 0%, #a97748 52%, #efd3b4 54%, #8d5f35 100%)';
+    return 'linear-gradient(135deg, #f3df8a 0%, #c89b3c 50%, #f6e7a4 52%, #b0822a 100%)';
+  };
 
       const media = createEl('div', 'quick-view__media');
       if (product.featured_image) {
@@ -692,9 +766,12 @@
 
       const priceEl = createEl('div', 'product-info__price');
       priceEl.dataset.productPrice = '';
-      priceEl.append(createEl('span', '', formatMoney(firstVariant.price)));
-      if (firstVariant.compare_at_price > firstVariant.price) {
-        priceEl.append(createEl('s', '', formatMoney(firstVariant.compare_at_price)));
+      if (firstVariant.price > 0) {
+        priceEl.append(createMoneyEl(getDiscountedCents(firstVariant.price)));
+        priceEl.append(createMoneyEl(firstVariant.price, 's'));
+        priceEl.append(createEl('span', 'product-discount-badge', `Save ${FLAT_DISCOUNT_PCT}%`));
+      } else {
+        priceEl.append(createMoneyEl(firstVariant.price));
       }
       info.append(priceEl);
 
@@ -707,48 +784,66 @@
       form.action = config.cartAddUrl || '/cart/add';
       form.method = 'post';
 
+      const isRingProduct = /ring/i.test(product.type || '') || /ring/i.test(product.title || '') || (Array.isArray(product.tags) && product.tags.some((t) => /ring/i.test(t)));
+      let renderedQvSize = false;
+      let renderedQvColor = false;
+      const optionsWrap = createEl('div', 'product-options');
       if (product.options && !(product.variants.length === 1 && product.variants[0].title === 'Default Title')) {
-        const optionsWrap = createEl('div', 'product-options');
         product.options.forEach((opt, optIdx) => {
-          const isSizeOpt = /size|length|ring/i.test(opt.name || '');
-          const group = createEl('fieldset', 'product-option-group');
+          const isKaratOrWeight = /karat|purity|carat|caret|weight|diamond|stone|gem|\bct\b/i.test(opt.name || '');
+          const isRingOpt = /ring/i.test(opt.name || '');
+          const isSizeOpt = !isKaratOrWeight && /size|length|ring|wrist/i.test(opt.name || '');
+          const isMetalOpt = !isKaratOrWeight && !isSizeOpt && /metal/i.test(opt.name || '');
+          const isDropdownOpt = isSizeOpt;
+          const hideNonRingSize = isRingOpt && !isRingProduct;
+          if (isSizeOpt && !hideNonRingSize) renderedQvSize = true;
+          const isColorGroup = !isDropdownOpt && !isMetalOpt && opt.values.some((val) => Boolean(getOptionSwatchGrad(opt.name, val)));
+          if (isColorGroup) renderedQvColor = true;
+          const group = createEl('fieldset', `product-option-group${(isColorGroup || isDropdownOpt || isMetalOpt) ? ' product-option-group--divided' : ''}${hideNonRingSize ? ' visually-hidden' : ''}`);
           group.dataset.optionIndex = String(optIdx);
           const header = createEl('div', 'product-option-group__header');
-          const legend = createEl('legend', '', `${opt.name}: `);
-          const selLabel = createEl('strong', '', firstVariant.options[optIdx] || opt.values[0]);
-          selLabel.dataset.optionSelectedLabel = '';
-          legend.append(selLabel);
-          header.append(legend);
-          if (isSizeOpt) {
-            const sgBtn = createEl('button', 'text-button product-size-guide-btn', 'Size guide');
-            sgBtn.type = 'button';
-            sgBtn.dataset.openSizeGuide = '';
-            header.append(sgBtn);
+          const legend = createEl('legend', '', isSizeOpt ? `${opt.name}` : `${opt.name}: `);
+          if (!isSizeOpt) {
+            const selLabel = createEl('strong', '', firstVariant.options[optIdx] || opt.values[0]);
+            selLabel.dataset.optionSelectedLabel = '';
+            legend.append(selLabel);
           }
+          header.append(legend);
           group.append(header);
 
-          const pillsWrap = createEl('div', 'product-option-pills');
-          const select = createEl('select', `product-option-select${isSizeOpt ? '' : ' visually-hidden'}`);
+          const pillsWrap = createEl('div', isColorGroup ? 'product-option-swatches' : 'product-option-pills');
+          const selectClass = isSizeOpt
+            ? 'product-option-select product-option-select--compact'
+            : 'product-option-select visually-hidden';
+          const select = createEl('select', selectClass);
           select.dataset.productOption = '';
           select.dataset.optionIndex = String(optIdx);
+          select.setAttribute('aria-label', opt.name);
 
           opt.values.forEach((val) => {
             const isSel = (firstVariant.options[optIdx] || opt.values[0]) === val;
-            if (!isSizeOpt) {
-              const swatchHex = getOptionSwatch(opt.name, val);
-              const pill = createEl('button', `option-pill${swatchHex ? ' option-pill--swatch' : ''}${isSel ? ' is-selected' : ''}`, swatchHex ? '' : val);
-              pill.type = 'button';
-              pill.dataset.optionPill = '';
-              pill.dataset.optionIndex = String(optIdx);
-              pill.dataset.optionValue = val;
-              pill.setAttribute('aria-pressed', String(isSel));
-              if (swatchHex) {
-                pill.style.setProperty('--swatch-color', swatchHex);
-                const dot = createEl('span', 'option-pill__dot');
-                dot.setAttribute('aria-hidden', 'true');
-                pill.append(dot, createEl('span', '', val));
+            if (!isDropdownOpt) {
+              const swatchGrad = getOptionSwatchGrad(opt.name, val);
+              if (swatchGrad) {
+                const tile = createEl('button', `swatch-tile${isSel ? ' is-selected' : ''}`);
+                tile.type = 'button';
+                tile.dataset.optionPill = '';
+                tile.dataset.optionIndex = String(optIdx);
+                tile.dataset.optionValue = val;
+                tile.title = val;
+                tile.setAttribute('aria-label', `${opt.name}: ${val}`);
+                tile.setAttribute('aria-pressed', String(isSel));
+                tile.style.setProperty('--swatch-bg', swatchGrad);
+                pillsWrap.append(tile);
+              } else {
+                const pill = createEl('button', `option-pill${isMetalOpt ? ' option-pill--metal' : ''}${isSel ? ' is-selected' : ''}`, val);
+                pill.type = 'button';
+                pill.dataset.optionPill = '';
+                pill.dataset.optionIndex = String(optIdx);
+                pill.dataset.optionValue = val;
+                pill.setAttribute('aria-pressed', String(isSel));
+                pillsWrap.append(pill);
               }
-              pillsWrap.append(pill);
             }
 
             const optionEl = createEl('option', '', val);
@@ -757,12 +852,74 @@
             select.append(optionEl);
           });
 
-          if (!isSizeOpt) group.append(pillsWrap);
+          if (!isDropdownOpt) group.append(pillsWrap);
           group.append(select);
+          if (isSizeOpt && !hideNonRingSize) {
+            const sgBtn = createEl('button', 'text-button product-size-help-link', 'Need help finding your size? →');
+            sgBtn.type = 'button';
+            sgBtn.dataset.openSizeGuide = '';
+            group.append(sgBtn);
+          }
           optionsWrap.append(group);
         });
-        form.append(optionsWrap);
       }
+      if (!renderedQvColor) {
+        const colorGroup = createEl('fieldset', 'product-option-group product-option-group--divided');
+        colorGroup.dataset.colorPropertyGroup = '';
+        const colorHead = createEl('div', 'product-option-group__header');
+        const colorLegend = createEl('legend', '', 'Color: ');
+        const colorLabel = createEl('strong', '', 'Rose Gold');
+        colorLabel.dataset.colorPropertyLabel = '';
+        colorLegend.append(colorLabel);
+        colorHead.append(colorLegend);
+        colorGroup.append(colorHead);
+
+        const swatchesWrap = createEl('div', 'product-option-swatches');
+        const colorChoices = [
+          { label: 'Rose Gold', grad: 'linear-gradient(135deg, #f2c8b8 0%, #c78b76 50%, #f6d8cc 52%, #b4735e 100%)' },
+          { label: 'Yellow Gold', grad: 'linear-gradient(135deg, #f3df8a 0%, #c89b3c 50%, #f6e7a4 52%, #b0822a 100%)' },
+          { label: 'White Gold', grad: 'linear-gradient(135deg, #f4f6f7 0%, #c2c7cd 50%, #ffffff 52%, #adb3ba 100%)' }
+        ];
+        colorChoices.forEach((choice, idx) => {
+          const tile = createEl('button', `swatch-tile${idx === 0 ? ' is-selected' : ''}`);
+          tile.type = 'button';
+          tile.dataset.colorPropertyBtn = '';
+          tile.dataset.colorValue = choice.label;
+          tile.title = choice.label;
+          tile.setAttribute('aria-label', `Color: ${choice.label}`);
+          tile.setAttribute('aria-pressed', String(idx === 0));
+          tile.style.setProperty('--swatch-bg', choice.grad);
+          swatchesWrap.append(tile);
+        });
+        const colorInput = createEl('input');
+        colorInput.type = 'hidden';
+        colorInput.name = 'properties[Color]';
+        colorInput.value = 'Rose Gold';
+        colorInput.dataset.colorPropertyInput = '';
+        colorGroup.append(swatchesWrap, colorInput);
+        optionsWrap.append(colorGroup);
+      }
+      if (isRingProduct && !renderedQvSize) {
+        const ringGroup = createEl('fieldset', 'product-option-group product-option-group--divided');
+        const ringHead = createEl('div', 'product-option-group__header');
+        ringHead.append(createEl('legend', '', 'Ring Size'));
+        ringGroup.append(ringHead);
+        const ringSel = createEl('select', 'product-option-select product-option-select--compact');
+        ringSel.name = 'properties[Ring Size]';
+        ringSel.setAttribute('aria-label', 'Ring Size');
+        ['4', '4.25', '4.5', '4.75', '5', '5.25', '5.5', '5.75', '6', '6.25', '6.5', '6.75', '7', '7.25', '7.5', '7.75', '8', '8.25', '8.5', '8.75', '9', '9.5', '10', '10.5', '11'].forEach((sz) => {
+          const optEl = createEl('option', '', sz);
+          optEl.value = sz;
+          if (sz === '6.25') optEl.selected = true;
+          ringSel.append(optEl);
+        });
+        const sgBtn = createEl('button', 'text-button product-size-help-link', 'Need help finding your size? →');
+        sgBtn.type = 'button';
+        sgBtn.dataset.openSizeGuide = '';
+        ringGroup.append(ringSel, sgBtn);
+        optionsWrap.append(ringGroup);
+      }
+      if (optionsWrap.children.length) form.append(optionsWrap);
 
       const varInput = createEl('input');
       varInput.type = 'hidden';
@@ -839,6 +996,7 @@
           if (nextToggle) nextToggle.setAttribute('aria-expanded', 'true');
         }
         window.history.pushState({}, '', targetUrl.toString());
+        reconvertMoney();
       } else {
         window.location.href = targetUrl.toString();
       }
@@ -1121,6 +1279,7 @@
         const nextRec = doc.querySelector('[data-product-recommendations]');
         if (nextRec && nextRec.children.length > 0) {
           recSection.innerHTML = nextRec.innerHTML;
+          reconvertMoney();
         }
       })
       .catch((err) => console.error('Recommendations load failed', err));
@@ -1194,7 +1353,7 @@
       rem.setAttribute('aria-label', `Remove ${item.title}`);
       top.append(titleLink, rem);
       details.append(top);
-      if (item.price) details.append(createEl('span', 'cart-line__price', formatMoney(item.price)));
+      if (item.price) details.append(createMoneyEl(item.price, 'span', 'cart-line__price'));
       const viewBtn = createEl('a', 'text-button', 'Select options');
       viewBtn.href = item.url;
       details.append(viewBtn);
@@ -1202,6 +1361,7 @@
       list.append(li);
     });
     content.append(list);
+    reconvertMoney();
   };
 
   renderWishlist();
@@ -1315,10 +1475,11 @@
           const details = createEl('div', 'product-card__details');
           const tLink = createEl('a', 'product-card__title', item.title);
           tLink.href = item.url;
-          details.append(tLink, createEl('div', 'price', formatMoney(item.price)));
+          details.append(tLink, createMoneyEl(item.price, 'div', 'price'));
           card.append(media, details);
           recentGrid.append(card);
         });
+        reconvertMoney();
       }
     } catch {}
   }

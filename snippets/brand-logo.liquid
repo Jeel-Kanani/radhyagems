@@ -1,13 +1,5 @@
 {% assign brand_name = settings.brand_name | default: shop.name | default: 'RADHYA GEMS' %}
 <span class="radhya-brand-lockup{% if variant == 'footer' %} radhya-brand-lockup--footer{% endif %}">
-  <img
-    src="{{ 'logo.jpeg' | asset_url }}"
-    alt="{{ brand_name | escape }}"
-    class="radhya-logo-img"
-    width="160"
-    height="160"
-    loading="{% if variant == 'footer' %}lazy{% else %}eager{% endif %}"
-  >
   <span class="radhya-brand-text">
     <span class="radhya-brand-name">{{ brand_name | escape }}</span>
     <span class="radhya-brand-sub">Natural &amp; Lab-Grown Diamonds</span>

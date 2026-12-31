@@ -3,11 +3,7 @@
   <div class="site-footer__main page-width">
     <div class="site-footer__intro">
       <a class="site-footer__brand" href="{{ routes.root_url }}">
-        {% if settings.logo != blank %}
-          {{ settings.logo | image_url: width: 360 | image_tag: loading: 'lazy', class: 'site-footer__logo', alt: brand_name }}
-        {% else %}
-          {% render 'brand-logo', variant: 'footer' %}
-        {% endif %}
+        {% render 'brand-logo', variant: 'footer' %}
       </a>
       {% if section.settings.description != blank %}
         <div class="rte">{{ section.settings.description }}</div>
@@ -40,8 +36,13 @@
         <ul>
           <li><a href="{{ routes.all_products_collection_url }}">All Jewellery</a></li>
           <li><a href="{{ routes.collections_url }}">Collections</a></li>
-          <li><a href="{{ routes.root_url }}pages/jewellery-guide">Jewellery Guide</a></li>
-          <li><a href="{{ routes.root_url }}pages/size-guide">Size Guide</a></li>
+          <li><a href="{{ routes.search_url }}?q=engagement+ring">Engagement Rings</a></li>
+          <li><a href="{{ routes.search_url }}?q=wedding+band">Wedding Bands</a></li>
+          <li><a href="{{ routes.search_url }}?q=lab+grown+diamond">Lab-Grown Diamonds</a></li>
+          <li><a href="{{ routes.search_url }}?q=necklace">Diamond Necklaces</a></li>
+          <li><a href="{{ routes.search_url }}?q=earrings">Fine Earrings</a></li>
+          <li><a href="{{ routes.search_url }}?q=bracelet">Minimalist Bracelets</a></li>
+          <li><a href="{{ routes.search_url }}?q=pendant">Pendants &amp; Charms</a></li>
           <li><a href="{{ routes.search_url }}">Search</a></li>
         </ul>
       </div>
@@ -49,7 +50,11 @@
         <h2>Client Care</h2>
         <ul>
           <li><a href="{{ routes.root_url }}pages/about">Our Story</a></li>
+          <li><a href="{{ routes.root_url }}pages/contact">Book an Appointment</a></li>
           <li><a href="{{ routes.root_url }}pages/track-order">Track Order</a></li>
+          <li><a href="{{ routes.root_url }}pages/size-guide">Ring Size Guide</a></li>
+          <li><a href="{{ routes.root_url }}pages/jewellery-guide">Diamond &amp; Jewellery Guide</a></li>
+          <li><a href="{{ routes.root_url }}blogs/news">Journal &amp; Blog</a></li>
           <li><a href="{{ routes.root_url }}pages/faq">FAQs &amp; Care</a></li>
           <li><a href="{{ routes.root_url }}pages/contact">Contact &amp; Concierge</a></li>
           {% if settings.whatsapp_number != blank %}
@@ -64,6 +69,9 @@
           <li><a href="/policies/refund-policy">Returns &amp; Exchange</a></li>
           <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
           <li><a href="/policies/terms-of-service">Terms &amp; Conditions</a></li>
+          <li><a href="{{ routes.root_url }}pages/about">Certified &amp; Ethical Diamonds</a></li>
+          <li><a href="{{ routes.root_url }}pages/contact">Custom &amp; Bespoke Orders</a></li>
+          <li><a href="{{ routes.root_url }}pages/faq">Care &amp; Warranty</a></li>
         </ul>
       </div>
       {% for block in section.blocks %}

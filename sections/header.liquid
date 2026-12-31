@@ -25,6 +25,8 @@
             <ul class="mobile-menu__list">
               {% if has_menu_links %}
                 {% for link in menu.links %}
+                  {% assign link_title_down = link.title | downcase | strip %}
+                  {% unless link_title_down == 'jewellery guide' or link_title_down == 'jewelry guide' or link_title_down == 'our story' or link_title_down == 'contact' %}
                   <li>
                     {% if link.links != blank %}
                       <details class="mobile-menu__submenu">
@@ -52,14 +54,12 @@
                       <a href="{{ link.url }}">{{ link.title | escape }}</a>
                     {% endif %}
                   </li>
+                  {% endunless %}
                 {% endfor %}
               {% else %}
                 <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
                 <li><a href="{{ routes.collections_url }}">Collections</a></li>
-                <li><a href="{{ routes.root_url }}pages/jewellery-guide">Jewellery Guide</a></li>
-                <li><a href="{{ routes.root_url }}pages/about">Our Story</a></li>
                 <li><a href="{{ routes.root_url }}pages/faq">FAQs</a></li>
-                <li><a href="{{ routes.root_url }}pages/contact">Contact</a></li>
               {% endif %}
               {% if shop.customer_accounts_enabled %}
                 <li><a href="{{ routes.account_url }}">{{ 'customer.account.title' | t }}</a></li>
@@ -80,7 +80,7 @@
             <select id="HeaderCountrySelect" name="country_code" class="localization-select" data-localization-select>
               {% for country in localization.available_countries %}
                 <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
-                  {{ country.currency.iso_code }} ({{ country.currency.symbol }})
+                  {{ country.iso_code }} · {{ country.currency.iso_code }} ({{ country.currency.symbol }})
                 </option>
               {% endfor %}
             </select>
@@ -89,12 +89,8 @@
       {% endif %}
     </div>
 
-    <a class="site-header__brand" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }}" style="--logo-width: {{ settings.logo_width }}px;">
-      {% if settings.logo != blank %}
-        {{ settings.logo | image_url: width: settings.logo_width | image_tag: widths: '120, 180, 240, 320, 480', class: 'site-header__logo', alt: brand_name }}
-      {% else %}
-        {% render 'brand-logo' %}
-      {% endif %}
+    <a class="site-header__brand" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }}">
+      {% render 'brand-logo' %}
     </a>
 
     <div class="site-header__utilities site-header__utilities--right">
@@ -120,6 +116,8 @@
     <ul>
       {% if has_menu_links %}
         {% for link in menu.links %}
+          {% assign link_title_down = link.title | downcase | strip %}
+          {% unless link_title_down == 'jewellery guide' or link_title_down == 'jewelry guide' or link_title_down == 'our story' or link_title_down == 'contact' %}
           <li>
             {% if link.links != blank %}
               <details class="desktop-navigation__item" data-nav-dropdown>
@@ -138,15 +136,13 @@
               <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>{{ link.title | escape }}</a>
             {% endif %}
           </li>
+          {% endunless %}
         {% endfor %}
       {% else %}
         <li><a href="{{ routes.all_products_collection_url }}">New Arrivals</a></li>
         <li><a href="{{ routes.collections_url }}">Collections</a></li>
         <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
-        <li><a href="{{ routes.root_url }}pages/jewellery-guide">Jewellery Guide</a></li>
-        <li><a href="{{ routes.root_url }}pages/about">Our Story</a></li>
         <li><a href="{{ routes.root_url }}pages/faq">FAQs</a></li>
-        <li><a href="{{ routes.root_url }}pages/contact">Contact</a></li>
       {% endif %}
     </ul>
   </nav>

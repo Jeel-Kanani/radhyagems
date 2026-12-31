@@ -1,0 +1,208 @@
+{% assign rendered_size_picker = false %}
+{% assign rendered_color_picker = false %}
+<div class="product-options">
+  {% unless product.has_only_default_variant %}
+    {% for option in product.options_with_values %}
+      {% assign option_idx = forloop.index0 %}
+      {% assign opt_down = option.name | downcase %}
+      {% assign is_ring_opt = false %}
+      {% if opt_down contains 'ring' %}
+        {% assign is_ring_opt = true %}
+      {% endif %}
+      {% assign is_karat_or_weight = false %}
+      {% if opt_down contains 'karat' or opt_down contains 'purity' or opt_down contains 'carat' or opt_down contains 'caret' or opt_down contains 'weight' or opt_down contains 'diamond' or opt_down contains 'stone' or opt_down contains 'gem' or opt_down == 'ct' %}
+        {% assign is_karat_or_weight = true %}
+      {% endif %}
+      {% assign is_size_option = false %}
+      {% if is_karat_or_weight == false %}
+        {% if opt_down contains 'size' or opt_down contains 'length' or opt_down contains 'ring' or opt_down contains 'wrist' %}
+          {% assign is_size_option = true %}
+        {% endif %}
+      {% endif %}
+      {% assign is_metal_option = false %}
+      {% if is_karat_or_weight == false and is_size_option == false and opt_down contains 'metal' %}
+        {% assign is_metal_option = true %}
+      {% endif %}
+      {% assign is_dropdown_option = false %}
+      {% if is_size_option %}
+        {% assign is_dropdown_option = true %}
+      {% endif %}
+      {% assign is_swatch = false %}
+      {% if is_karat_or_weight == false and is_dropdown_option == false and is_metal_option == false %}
+        {% if opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'finish' or opt_down contains 'tone' %}
+          {% assign is_swatch = true %}
+          {% assign rendered_color_picker = true %}
+        {% endif %}
+      {% endif %}
+      {% assign hide_non_ring_size = false %}
+      {% if is_ring_opt and is_ring_product == false %}
+        {% assign hide_non_ring_size = true %}
+      {% endif %}
+      {% if is_size_option and hide_non_ring_size == false %}
+        {% assign rendered_size_picker = true %}
+      {% endif %}
+
+      <fieldset class="product-option-group{% if is_swatch or is_dropdown_option or is_metal_option %} product-option-group--divided{% endif %}{% if hide_non_ring_size %} visually-hidden{% endif %}" data-option-index="{{ option_idx }}">
+        <div class="product-option-group__header">
+          <legend>
+            {% if is_swatch %}
+              {% assign display_opt_val = option.selected_value %}
+              {% assign sel_val_down = option.selected_value | downcase | strip %}
+              {% if sel_val_down == 'gold' %}
+                {% assign display_opt_val = 'Yellow Gold' %}
+              {% elsif sel_val_down == 'silver' %}
+                {% assign display_opt_val = 'White Gold' %}
+              {% endif %}
+              {{ option.name | escape }}: <strong data-option-selected-label>{{ display_opt_val | escape }}</strong>
+            {% else %}
+              {{ option.name | escape }}{% unless is_size_option %}: <strong data-option-selected-label>{{ option.selected_value | escape }}</strong>{% endunless %}
+            {% endif %}
+          </legend>
+        </div>
+
+        {% unless is_dropdown_option %}
+          {% if option.values.size <= 30 %}
+            <div class="{% if is_swatch %}product-option-swatches{% else %}product-option-pills{% endif %}">
+              {% for value in option.values %}
+                {% assign val_down = value | downcase %}
+                {% if is_swatch %}
+                  {% assign swatch_grad = 'linear-gradient(135deg, #f3df8a 0%, #c89b3c 50%, #f6e7a4 52%, #b0822a 100%)' %}
+                  {% if val_down contains 'rose' or val_down contains 'pink' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #f2c8b8 0%, #c78b76 50%, #f6d8cc 52%, #b4735e 100%)' %}
+                  {% elsif val_down contains 'silver' or val_down contains 'white' or val_down contains 'platinum' or val_down contains 'rhodium' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #f4f6f7 0%, #c2c7cd 50%, #ffffff 52%, #adb3ba 100%)' %}
+                  {% elsif val_down contains 'pearl' or val_down contains 'ivory' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #faf6ee 0%, #dfd6c5 55%, #ffffff 100%)' %}
+                  {% elsif val_down contains 'emerald' or val_down contains 'green' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #5da07f 0%, #245c43 52%, #76b697 54%, #1a4733 100%)' %}
+                  {% elsif val_down contains 'sapphire' or val_down contains 'blue' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #5d82b8 0%, #244577 52%, #7699cb 54%, #1a355e 100%)' %}
+                  {% elsif val_down contains 'ruby' or val_down contains 'red' or val_down contains 'maroon' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #c65162 0%, #832231 52%, #d96b7b 54%, #671724 100%)' %}
+                  {% elsif val_down contains 'black' or val_down contains 'onyx' or val_down contains 'oxid' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #635e5a 0%, #252220 52%, #78736e 54%, #151312 100%)' %}
+                  {% elsif val_down contains 'copper' or val_down contains 'bronze' or val_down contains 'champagne' %}
+                    {% assign swatch_grad = 'linear-gradient(135deg, #e5c39f 0%, #a97748 52%, #efd3b4 54%, #8d5f35 100%)' %}
+                  {% endif %}
+                  {% assign swatch_title = value %}
+                  {% assign swatch_val_down = value | downcase | strip %}
+                  {% if swatch_val_down == 'gold' %}
+                    {% assign swatch_title = 'Yellow Gold' %}
+                  {% elsif swatch_val_down == 'silver' %}
+                    {% assign swatch_title = 'White Gold' %}
+                  {% endif %}
+                  <button
+                    type="button"
+                    class="swatch-tile{% if option.selected_value == value %} is-selected{% endif %}"
+                    data-option-pill
+                    data-option-index="{{ option_idx }}"
+                    data-option-value="{{ value | escape }}"
+                    aria-label="{{ option.name | escape }}: {{ swatch_title | escape }}"
+                    aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                    title="{{ swatch_title | escape }}"
+                    style="--swatch-bg: {{ swatch_grad }};"
+                  ></button>
+                {% else %}
+                  <button
+                    type="button"
+                    class="option-pill{% if is_metal_option %} option-pill--metal{% endif %}{% if option.selected_value == value %} is-selected{% endif %}"
+                    data-option-pill
+                    data-option-index="{{ option_idx }}"
+                    data-option-value="{{ value | escape }}"
+                    aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                  >
+                    <span>{{ value | escape }}</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endunless %}
+
+        <select
+          class="product-option-select{% if is_size_option %} product-option-select--compact{% elsif option.values.size <= 30 %} visually-hidden{% endif %}"
+          name="options[{{ option.name | escape }}]"
+          data-product-option
+          data-option-index="{{ option_idx }}"
+          aria-label="{{ option.name | escape }}"
+        >
+          {% for value in option.values %}
+            <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>{{ value | escape }}</option>
+          {% endfor %}
+        </select>
+
+        {% if is_size_option and show_size_guide and hide_non_ring_size == false %}
+          <button type="button" class="text-button product-size-help-link" data-open-size-guide>
+            <span>Need help finding your size? &rarr;</span>
+          </button>
+        {% endif %}
+      </fieldset>
+    {% endfor %}
+  {% endunless %}
+
+  {% if rendered_color_picker == false %}
+    <fieldset class="product-option-group product-option-group--divided" data-color-property-group>
+      <div class="product-option-group__header">
+        <legend>
+          Color: <strong data-color-property-label>Rose Gold</strong>
+        </legend>
+      </div>
+      <div class="product-option-swatches">
+        <button
+          type="button"
+          class="swatch-tile is-selected"
+          data-color-property-btn
+          data-color-value="Rose Gold"
+          aria-label="Color: Rose Gold"
+          aria-pressed="true"
+          title="Rose Gold"
+          style="--swatch-bg: linear-gradient(135deg, #f2c8b8 0%, #c78b76 50%, #f6d8cc 52%, #b4735e 100%);"
+        ></button>
+        <button
+          type="button"
+          class="swatch-tile"
+          data-color-property-btn
+          data-color-value="Yellow Gold"
+          aria-label="Color: Yellow Gold"
+          aria-pressed="false"
+          title="Yellow Gold"
+          style="--swatch-bg: linear-gradient(135deg, #f3df8a 0%, #c89b3c 50%, #f6e7a4 52%, #b0822a 100%);"
+        ></button>
+        <button
+          type="button"
+          class="swatch-tile"
+          data-color-property-btn
+          data-color-value="White Gold"
+          aria-label="Color: White Gold"
+          aria-pressed="false"
+          title="White Gold"
+          style="--swatch-bg: linear-gradient(135deg, #f4f6f7 0%, #c2c7cd 50%, #ffffff 52%, #adb3ba 100%);"
+        ></button>
+      </div>
+      <input type="hidden" name="properties[Color]" value="Rose Gold" data-color-property-input>
+    </fieldset>
+  {% endif %}
+
+  {% if is_ring_product and rendered_size_picker == false %}
+    <fieldset class="product-option-group product-option-group--divided">
+      <div class="product-option-group__header">
+        <legend>Ring Size</legend>
+      </div>
+      <select
+        class="product-option-select product-option-select--compact"
+        name="properties[Ring Size]"
+        aria-label="Ring Size"
+      >
+        {% assign ring_sizes = '4,4.25,4.5,4.75,5,5.25,5.5,5.75,6,6.25,6.5,6.75,7,7.25,7.5,7.75,8,8.25,8.5,8.75,9,9.5,10,10.5,11' | split: ',' %}
+        {% for rsize in ring_sizes %}
+          <option value="{{ rsize }}" {% if rsize == '6.25' %}selected{% endif %}>{{ rsize }}</option>
+        {% endfor %}
+      </select>
+      {% if show_size_guide %}
+        <button type="button" class="text-button product-size-help-link" data-open-size-guide>
+          <span>Need help finding your size? &rarr;</span>
+        </button>
+      {% endif %}
+    </fieldset>
+  {% endif %}
+</div>
